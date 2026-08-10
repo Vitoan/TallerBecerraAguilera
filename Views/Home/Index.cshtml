@@ -1,8 +1,8 @@
-ï»¿<!--@* --- CÃ“DIGO TEMPORAL PARA VER EL TOKEN --- *@
+<!--@* --- CÓDIGO TEMPORAL PARA VER EL TOKEN --- *@
 @if (TempData["jwt"] != null)
 {
     <div class="alert alert-info">
-        <strong>Tu Token JWT (CÃ³pialo):</strong>
+        <strong>Tu Token JWT (Cópialo):</strong>
         <textarea class="form-control" rows="3">@TempData["jwt"]</textarea>
     </div>
 }
@@ -17,7 +17,7 @@
         <p class="text-gray-500 text-sm">Resumen de actividad del taller</p>
     </div>
     <div class="flex gap-2">
-        <a asp-controller="OrdenesTrabajo" asp-action="Create" class="bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-md flex items-center gap-2">
+        <a asp-controller="OrdenTrabajo" asp-action="Create" class="bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-md flex items-center gap-2">
             <i class="bi bi-plus-lg"></i> Nueva Orden
         </a>
     </div>
@@ -39,7 +39,7 @@
             <span class="text-green-500 font-medium bg-green-50 px-1.5 py-0.5 rounded mr-2">
                 <i class="bi bi-arrow-up-short"></i> Activas
             </span>
-            <span>Esperando revisiÃ³n</span>
+            <span>Esperando revisión</span>
         </div>
     </div>
 
@@ -57,7 +57,7 @@
             <span class="text-orange-500 font-medium bg-orange-50 px-1.5 py-0.5 rounded mr-2">
                 <i class="bi bi-gear-fill"></i> Proceso
             </span>
-            <span>VehÃ­culos en reparaciÃ³n</span>
+            <span>Vehículos en reparación</span>
         </div>
     </div>
 
@@ -103,8 +103,8 @@
     <div class="xl:col-span-2 space-y-6">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                <h3 class="font-bold text-gray-800">ðŸ“‹ Ã“rdenes Recientes</h3>
-                <a asp-controller="OrdenesTrabajo" asp-action="Index" class="text-sm text-primary hover:underline">Ver todas</a>
+                <h3 class="font-bold text-gray-800">?? Órdenes Recientes</h3>
+                <a asp-controller="OrdenTrabajo" asp-action="Index" class="text-sm text-primary hover:underline">Ver todas</a>
             </div>
             <div class="p-0">
                 @await Component.InvokeAsync("UltimasOTs")
@@ -126,19 +126,19 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h3 class="font-bold text-gray-800 mb-4">Acciones RÃ¡pidas</h3>
+            <h3 class="font-bold text-gray-800 mb-4">Acciones Rápidas</h3>
             <div class="space-y-3">
-                <a asp-controller="Vehiculos" asp-action="Create" class="flex items-center p-3 rounded-xl hover:bg-gray-50 transition border border-gray-100">
+                <a asp-controller="Vehiculo" asp-action="Create" class="flex items-center p-3 rounded-xl hover:bg-gray-50 transition border border-gray-100">
                     <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mr-3">
                         <i class="bi bi-car-front-fill"></i>
                     </div>
                     <div>
-                        <p class="font-medium text-sm text-gray-700">Registrar VehÃ­culo</p>
+                        <p class="font-medium text-sm text-gray-700">Registrar Vehículo</p>
                         <p class="text-xs text-gray-400">Nuevo ingreso</p>
                     </div>
                 </a>
                 
-                <a asp-controller="Clientes" asp-action="Create" class="flex items-center p-3 rounded-xl hover:bg-gray-50 transition border border-gray-100">
+                <a asp-controller="Cliente" asp-action="Create" class="flex items-center p-3 rounded-xl hover:bg-gray-50 transition border border-gray-100">
                     <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mr-3">
                         <i class="bi bi-person-plus-fill"></i>
                     </div>

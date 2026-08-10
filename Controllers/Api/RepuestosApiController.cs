@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using TallerBecerraAguilera.Repositorios;
@@ -14,9 +15,9 @@ namespace TallerBecerraAguilera.Controllers.Api
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class RepuestosApiController : ControllerBase
     {
-        private readonly RepuestoRepositorio _repo;
+        private readonly IRepuestoRepositorio _repo;
 
-        public RepuestosApiController(RepuestoRepositorio repo)
+        public RepuestosApiController(IRepuestoRepositorio repo)
         {
             _repo = repo;
         }
@@ -30,9 +31,9 @@ namespace TallerBecerraAguilera.Controllers.Api
         [HttpGet("stock")]
         public async Task<IActionResult> GetStock()
         {
-            var repuestos = await _repo.GetAllAsync();
+            var repuesto = await _repo.GetAllAsync();
 
-            var resultado = repuestos.Select(r => new {
+            var resultado = repuesto.Select(r => new {
                 Id = r.id,
                 Codigo = r.codigo,
                 Descripcion = r.descripcion,
@@ -53,7 +54,7 @@ namespace TallerBecerraAguilera.Controllers.Api
         [AllowAnonymous]
         public IActionResult Test()
         {
-            return Ok("API Repuestos funcionando");
+            return Ok("API Repuesto funcionando");
         }
 
         // -------------------------------------------------------------
@@ -107,9 +108,9 @@ namespace TallerBecerraAguilera.Controllers.Api
         [HttpGet("stock-bajo")]
         public async Task<IActionResult> StockBajo([FromQuery] int limite = 5)
         {
-            var repuestos = await _repo.GetAllAsync();
+            var repuesto = await _repo.GetAllAsync();
 
-            var resultado = repuestos
+            var resultado = repuesto
                 .Where(r => r.cantidadStock <= limite)
                 .Select(r => new
                 {
@@ -135,7 +136,7 @@ namespace TallerBecerraAguilera.Controllers.Api
         // Authorization: Bearer <TOKEN>
         // -------------------------------------------------------------
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Repuestos repuesto)
+        public async Task<IActionResult> Create([FromBody] Repuesto repuesto)
         {
             if (repuesto == null)
                 return BadRequest("Datos inválidos");
@@ -174,3 +175,5 @@ namespace TallerBecerraAguilera.Controllers.Api
         }
     }
 }
+
+

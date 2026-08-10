@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Data;
-using TallerBecerraAguilera.Models.ViewModels;
-using System.Linq; // Necesario para Select y OrderBy
+using TallerBecerraAguilera.ViewModels;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace TallerBecerraAguilera.ViewComponents
@@ -18,7 +19,7 @@ namespace TallerBecerraAguilera.ViewComponents
 
         public async Task<IViewComponentResult> InvokeAsync(int cantidad = 5)
         {
-            var ultimasOts = await _context.OrdenesTrabajo
+            var ultimasOts = await _context.OrdenTrabajo
                 .Include(o => o.Vehiculo)
                 .Include(o => o.Empleado)
                 .OrderByDescending(o => o.FechaIngreso)

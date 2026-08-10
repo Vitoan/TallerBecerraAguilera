@@ -1,4 +1,5 @@
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Data;
 using System.Collections.Generic;
@@ -7,11 +8,11 @@ using System.Linq;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class ProveedorRepositorio
+    public class ProveedorRepositorio : IProveedorRepositorio
     {
-        public IQueryable<Proveedores> Query()
+        public IQueryable<Proveedor> Query()
         {
-            return _context.Proveedores.AsQueryable();
+            return _context.Proveedor.AsQueryable();
         }   
 
         private readonly ApplicationDbContext _context;
@@ -21,36 +22,36 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<IEnumerable<Proveedores>> GetAllAsync()
+        public async Task<IEnumerable<Proveedor>> GetAllAsync()
         {
-            return await _context.Proveedores.ToListAsync();
+            return await _context.Proveedor.ToListAsync();
         }
 
-        public async Task<Proveedores?> GetByIdAsync(int id)
+        public async Task<Proveedor?> GetByIdAsync(int id)
         {
-            // Podríamos incluir Repuestos si fuera necesario, pero por ahora solo el proveedor
-            return await _context.Proveedores.FindAsync(id); 
+            // Podríamos incluir Repuesto si fuera necesario, pero por ahora solo el proveedor
+            return await _context.Proveedor.FindAsync(id); 
         }
 
         // **NUEVO:** Obtener por Nombre (para validación de unicidad)
-        public async Task<Proveedores?> GetByNameAsync(string nombre)
+        public async Task<Proveedor?> GetByNameAsync(string nombre)
         {
-            return await _context.Proveedores.FirstOrDefaultAsync(p => p.Nombre == nombre);
+            return await _context.Proveedor.FirstOrDefaultAsync(p => p.Nombre == nombre);
         }
 
-        public async Task AddAsync(Proveedores proveedor)
+        public async Task AddAsync(Proveedor proveedor)
         {
             // Manejo de fechas de auditoría
             proveedor.Created_at = DateTime.Now;
             proveedor.Updated_at = DateTime.Now;
             
-            _context.Proveedores.Add(proveedor);
+            _context.Proveedor.Add(proveedor);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Proveedores proveedor)
+        public async Task UpdateAsync(Proveedor proveedor)
         {
-            var existente = await _context.Proveedores.FindAsync(proveedor.Id);
+            var existente = await _context.Proveedor.FindAsync(proveedor.Id);
             if (existente == null) throw new Exception("Proveedor no encontrado");
 
             existente.Nombre = proveedor.Nombre;
@@ -69,7 +70,7 @@ namespace TallerBecerraAguilera.Repositorios
     {
         try
         {
-            _context.Proveedores.Remove(proveedor);
+            _context.Proveedor.Remove(proveedor);
             await _context.SaveChangesAsync();
         }
         catch (DbUpdateException)

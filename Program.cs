@@ -7,6 +7,7 @@ using System.Text;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Repositorios;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,22 +21,22 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 
 // 2. Inyección de Dependencias (Repositorios)
-builder.Services.AddScoped<OrdenTrabajoRepositorio>();
-builder.Services.AddScoped<ClienteRepositorio>();
-builder.Services.AddScoped<VehiculoRepositorio>();
-builder.Services.AddScoped<HerramientaRepositorio>();
-builder.Services.AddScoped<RepuestoRepositorio>();
-builder.Services.AddScoped<PedidosRepuestosRepositorio>();
-builder.Services.AddScoped<PedidoRepuestosRepositorio>();
-builder.Services.AddScoped<ProveedorRepositorio>();
-builder.Services.AddScoped<EmpleadoRepositorio>();
-builder.Services.AddScoped<UsuarioRepositorio>();
-builder.Services.AddScoped<ImagenHerramientaRepositorio>();
-builder.Services.AddScoped<OtHerramientasRepositorio>();
-builder.Services.AddScoped<OtRepuestosRepositorio>();
+builder.Services.AddScoped<IOrdenTrabajoRepositorio, OrdenTrabajoRepositorio>();
+builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
+builder.Services.AddScoped<IVehiculoRepositorio, VehiculoRepositorio>();
+builder.Services.AddScoped<IHerramientaRepositorio, HerramientaRepositorio>();
+builder.Services.AddScoped<IRepuestoRepositorio, RepuestoRepositorio>();
+builder.Services.AddScoped<IPedidoRepuestoRepositorio, PedidoRepuestoRepositorio>();
+builder.Services.AddScoped<IDetallePedidoRepuestoRepositorio, DetallePedidoRepuestoRepositorio>();
+builder.Services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
+builder.Services.AddScoped<IEmpleadoRepositorio, EmpleadoRepositorio>();
+builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+builder.Services.AddScoped<IImagenHerramientaRepositorio, ImagenHerramientaRepositorio>();
+builder.Services.AddScoped<IOtHerramientaRepositorio, OtHerramientaRepositorio>();
+builder.Services.AddScoped<IOtRepuestoRepositorio, OtRepuestoRepositorio>();
 
 // Servicio para Hashing de Contraseñas
-builder.Services.AddScoped<PasswordHasher<Usuarios>>();
+builder.Services.AddScoped<PasswordHasher<Usuario>>();
 
 // 3. Configuración de Políticas de Autorización
 builder.Services.AddAuthorization(options =>
@@ -49,8 +50,8 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Usuarios/Login";
-        options.LogoutPath = "/Usuarios/Logout";
+        options.LoginPath = "/Usuario/Login";
+        options.LogoutPath = "/Usuario/Logout";
         options.AccessDeniedPath = "/Home/Restringido";
         options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     })
@@ -88,7 +89,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
-    var hasher = services.GetRequiredService<PasswordHasher<Usuarios>>();
+    var hasher = services.GetRequiredService<PasswordHasher<Usuario>>();
     
     // Aplica migraciones pendientes si las hay
     db.Database.Migrate();
@@ -99,12 +100,12 @@ using (var scope = app.Services.CreateScope())
     var adminPassword = configuration["SeedAdmin:Password"] ?? "Admin123!";
 
     // Buscamos si ya existe el usuario
-    var admin = db.Set<Usuarios>().FirstOrDefault(u => u.email == adminEmail);
+    var admin = db.Set<Usuario>().FirstOrDefault(u => u.email == adminEmail);
 
     // Solo entramos aquí si el usuario NO existe en la base de datos
     if (admin == null)
     {
-        admin = new Usuarios
+        admin = new Usuario
         {
             email = adminEmail,
             rol = "Administrador",
@@ -116,7 +117,7 @@ using (var scope = app.Services.CreateScope())
         // Generamos el hash CORRECTO usando el servicio PasswordHasher
         admin.password_hash = hasher.HashPassword(admin, adminPassword);
         
-        db.Set<Usuarios>().Add(admin);
+        db.Set<Usuario>().Add(admin);
         db.SaveChanges();
         Console.WriteLine($"[SISTEMA] Usuario Admin creado exitosamente. Email: {adminEmail}");
     }

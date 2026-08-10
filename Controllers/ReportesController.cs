@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.ViewModels;
@@ -19,8 +20,8 @@ namespace TallerBecerraAguilera.Controllers
         {
             decimal precioHora = 15000m; 
 
-            var ordenes = await _context.OrdenesTrabajo
-                .Include(o => o.OtRepuestos)
+            var ordenes = await _context.OrdenTrabajo
+                .Include(o => o.OtRepuesto)
                     .ThenInclude(otr => otr.Repuesto)
                 .Where(o => o.Estado == EstadoOrden.Entregada && o.FechaIngreso >= DateTime.Now.AddMonths(-6))
                 .ToListAsync();
@@ -34,13 +35,13 @@ namespace TallerBecerraAguilera.Controllers
                         
                         // --- CORRECCIÓN AQUÍ ---
                         // Usamos '?' para ver si existe y '?? 0' por si es nulo
-                        o.OtRepuestos.Sum(r => r.cantidad_usada * (r.Repuesto?.precioUnitario ?? 0))
+                        o.OtRepuesto.Sum(r => r.cantidad_usada * (r.Repuesto?.precioUnitario ?? 0))
                     )
                 })
                 .OrderBy(x => x.Etiqueta)
                 .ToList();
 
-            var datosEstados = await _context.OrdenesTrabajo
+            var datosEstados = await _context.OrdenTrabajo
                 .GroupBy(o => o.Estado)
                 .Select(g => new { Estado = g.Key, Cantidad = g.Count() })
                 .ToListAsync();

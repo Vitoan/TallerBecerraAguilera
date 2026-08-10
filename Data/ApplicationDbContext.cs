@@ -9,44 +9,44 @@ namespace TallerBecerraAguilera.Data
         {
         }
 
-        public DbSet<Clientes> Clientes { get; set; } = null!;
-        public DbSet<Vehiculos> Vehiculos { get; set; } = null!;
-        public DbSet<Empleados> Empleados { get; set; } = null!;
-        public DbSet<Usuarios> Usuarios { get; set; } = null!;
-        public DbSet<Herramientas> Herramientas { get; set; } = null!;
-        public DbSet<Proveedores> Proveedores { get; set; } = null!;
-        public DbSet<Repuestos> Repuestos { get; set; } = null!;
-        public DbSet<OrdenesTrabajo> OrdenesTrabajo { get; set; } = null!;
-        public DbSet<PedidosRepuestos> PedidosRepuestos { get; set; } = null!;
-        public DbSet<PedidoRepuestos> PedidoRepuestos { get; set; } = null!;
-        public DbSet<OtRepuestos> OtRepuestos { get; set; } = null!;
-        public DbSet<OtHerramientas> OtHerramientas { get; set; } = null!;
-        public DbSet<ImagenHerramienta> ImagenHerramientas { get; set; }
+        public DbSet<Cliente> Cliente { get; set; } = null!;
+        public DbSet<Vehiculo> Vehiculo { get; set; } = null!;
+        public DbSet<Empleado> Empleado { get; set; } = null!;
+        public DbSet<Usuario> Usuario { get; set; } = null!;
+        public DbSet<Herramienta> Herramienta { get; set; } = null!;
+        public DbSet<Proveedor> Proveedor { get; set; } = null!;
+        public DbSet<Repuesto> Repuesto { get; set; } = null!;
+        public DbSet<OrdenTrabajo> OrdenTrabajo { get; set; } = null!;
+        public DbSet<PedidoRepuesto> PedidoRepuesto { get; set; } = null!;
+        public DbSet<DetallePedidoRepuesto> DetallePedidoRepuesto { get; set; } = null!;
+        public DbSet<OtRepuesto> OtRepuesto { get; set; } = null!;
+        public DbSet<OtHerramienta> OtHerramienta { get; set; } = null!;
+        public DbSet<ImagenHerramienta> ImagenHerramienta { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             // === MAPEO DE TABLAS (snake_case) ===
-            modelBuilder.Entity<Clientes>().ToTable("clientes");
-            modelBuilder.Entity<Vehiculos>().ToTable("vehiculos");
-            modelBuilder.Entity<Empleados>().ToTable("empleados");
-            modelBuilder.Entity<Usuarios>().ToTable("usuarios");
-            modelBuilder.Entity<Herramientas>().ToTable("herramientas");
-            modelBuilder.Entity<Proveedores>().ToTable("proveedores");
-            modelBuilder.Entity<Repuestos>().ToTable("repuestos");
-            modelBuilder.Entity<OrdenesTrabajo>().ToTable("ordenes_trabajo");
-            modelBuilder.Entity<PedidosRepuestos>().ToTable("pedidos_repuestos");
-            modelBuilder.Entity<PedidoRepuestos>().ToTable("pedido_repuestos");
-            modelBuilder.Entity<OtRepuestos>().ToTable("ot_repuestos");
-            modelBuilder.Entity<OtHerramientas>().ToTable("ot_herramientas");
+            modelBuilder.Entity<Cliente>().ToTable("cliente");
+            modelBuilder.Entity<Vehiculo>().ToTable("vehiculo");
+            modelBuilder.Entity<Empleado>().ToTable("empleado");
+            modelBuilder.Entity<Usuario>().ToTable("usuario");
+            modelBuilder.Entity<Herramienta>().ToTable("herramienta");
+            modelBuilder.Entity<Proveedor>().ToTable("proveedor");
+            modelBuilder.Entity<Repuesto>().ToTable("repuesto");
+            modelBuilder.Entity<OrdenTrabajo>().ToTable("ordenes_trabajo");
+            modelBuilder.Entity<PedidoRepuesto>().ToTable("pedidos_repuestos");
+            modelBuilder.Entity<DetallePedidoRepuesto>().ToTable("pedido_repuestos");
+            modelBuilder.Entity<OtRepuesto>().ToTable("ot_repuestos");
+            modelBuilder.Entity<OtHerramienta>().ToTable("ot_herramientas");
 
             // === CLAVES COMPUESTAS (Relaciones Muchos a Muchos) ===
-            modelBuilder.Entity<PedidoRepuestos>()
+            modelBuilder.Entity<DetallePedidoRepuesto>()
                 .HasKey(pr => new { pr.pedido_id, pr.repuesto_id });
 
             // === ÍNDICES Y UNICIDAD ===
-            modelBuilder.Entity<Vehiculos>()
+            modelBuilder.Entity<Vehiculo>()
                 .HasIndex(v => v.patente)
                 .IsUnique();
 

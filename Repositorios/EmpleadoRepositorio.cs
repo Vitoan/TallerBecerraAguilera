@@ -1,11 +1,12 @@
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Helpers;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class EmpleadoRepositorio
+    public class EmpleadoRepositorio : IEmpleadoRepositorio
     {
         private readonly ApplicationDbContext _context;
 
@@ -14,46 +15,46 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<IEnumerable<Empleados>> GetAllAsync()
+        public async Task<IEnumerable<Empleado>> GetAllAsync()
         {
-            return await _context.Empleados
+            return await _context.Empleado
                                  .OrderBy(e => e.Nombre)
                                  .ThenBy(e => e.Apellido)
                                  .ToListAsync();
         }
 
-        public async Task<Empleados?> GetByIdAsync(int id)
+        public async Task<Empleado?> GetByIdAsync(int id)
         {
-            return await _context.Empleados.FindAsync(id);
+            return await _context.Empleado.FindAsync(id);
         }
 
-        public async Task<Empleados?> GetByUsuarioIdAsync(int usuarioId)
+        public async Task<Empleado?> GetByUsuarioIdAsync(int usuarioId)
         {
-            return await _context.Empleados.FirstOrDefaultAsync(e => e.UsuarioId == usuarioId);
+            return await _context.Empleado.FirstOrDefaultAsync(e => e.UsuarioId == usuarioId);
         }
 
-        public async Task AddAsync(Empleados empleado)
+        public async Task AddAsync(Empleado empleado)
         {
-            _context.Empleados.Add(empleado);
+            _context.Empleado.Add(empleado);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Empleados empleado)
+        public async Task UpdateAsync(Empleado empleado)
         {
-            _context.Empleados.Update(empleado);
+            _context.Empleado.Update(empleado);
             await _context.SaveChangesAsync();
         }
 
         // Delete con manejo de FK
         public async Task<(bool ok, string mensaje)> DeleteAsync(int id)
         {
-            var empleado = await _context.Empleados.FindAsync(id);
+            var empleado = await _context.Empleado.FindAsync(id);
             if (empleado == null)
                 return (false, "El empleado no existe.");
 
             try
             {
-                _context.Empleados.Remove(empleado);
+                _context.Empleado.Remove(empleado);
                 await _context.SaveChangesAsync();
                 return (true, "Empleado eliminado exitosamente.");
             }
@@ -67,14 +68,15 @@ namespace TallerBecerraAguilera.Repositorios
             }
         }
 
-        public async Task<PaginatedList<Empleados>> GetAllPaginatedAsync(int pageIndex, int pageSize)
+        public async Task<PaginatedList<Empleado>> GetAllPaginatedAsync(int pageIndex, int pageSize)
         {
-            var query = _context.Empleados
+            var query = _context.Empleado
                 .OrderBy(e => e.Nombre)
                 .ThenBy(e => e.Apellido)
                 .AsQueryable();
 
-            return await PaginatedList<Empleados>.CreateAsync(query, pageIndex, pageSize);
+            return await PaginatedList<Empleado>.CreateAsync(query, pageIndex, pageSize);
         }
     }
 }
+

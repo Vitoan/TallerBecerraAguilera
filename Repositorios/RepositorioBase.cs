@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Data;
 
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class RepositorioBase<T> where T : class
+    public class RepositorioBase<T> : IRepositorioBase<T> where T : class
     {
         protected readonly ApplicationDbContext _context;
         protected readonly DbSet<T> _dbSet;

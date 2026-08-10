@@ -1,4 +1,4 @@
-ï»¿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -12,7 +12,7 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#6C63FF', // PÃºrpura vibrante
+                        primary: '#6C63FF', // Púrpura vibrante
                         primaryDark: '#5a52d5',
                         secondary: '#F3F4F6', // Fondo gris claro
                         dark: '#1F2937',      // Texto oscuro
@@ -31,7 +31,7 @@
 
     <style>
         body { font-family: 'Inter', sans-serif; }
-        /* PequeÃ±o hack para que los inputs de Bootstrap (si los usas) no se vean raros con Tailwind */
+        /* Pequeño hack para que los inputs de Bootstrap (si los usas) no se vean raros con Tailwind */
         .form-control:focus { border-color: #6C63FF; box-shadow: 0 0 0 0.2rem rgba(108, 99, 255, 0.25); }
     </style>
 </head>
@@ -47,12 +47,12 @@
 
         if (User.Identity != null && User.Identity.IsAuthenticated)
         {
-            // Nota: AsegÃºrate que el Claim "Id" exista (lo agregamos en el paso del Login)
+            // Nota: Asegúrate que el Claim "Id" exista (lo agregamos en el paso del Login)
             var claimId = User.FindFirst("Id");
             if (claimId != null)
             {
                 var userId = int.Parse(claimId.Value);
-                var user = await Db.Usuarios.FirstOrDefaultAsync(u => u.id == userId);
+                var user = await Db.Usuario.FirstOrDefaultAsync(u => u.id == userId);
                 if (user != null && !string.IsNullOrEmpty(user.avatar_path))
                     avatarPath = user.avatar_path;
             }
@@ -90,63 +90,63 @@
 
             @if (User.IsInRole("Administrador"))
             {
-                <p class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 mt-2">AdministraciÃ³n</p>
+                <p class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 mt-2">Administración</p>
 
-                <a href="@Url.Action("Create", "OrdenesTrabajo")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OrdenesTrabajo")">
+                <a href="@Url.Action("Create", "OrdenTrabajo")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OrdenTrabajo")">
                     <i class="bi bi-plus-circle-fill mr-3 text-lg text-green-500"></i>
                     <span>Nueva OT</span>
                 </a>
 
-                <a href="@Url.Action("Index", "Vehiculos")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Vehiculos")">
+                <a href="@Url.Action("Index", "Vehiculo")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Vehiculo")">
                     <i class="bi bi-car-front-fill mr-3 text-lg"></i>
-                    <span>VehÃ­culos</span>
+                    <span>Vehículos</span>
                 </a>
 
-                <a href="@Url.Action("Index", "Clientes")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Clientes")">
+                <a href="@Url.Action("Index", "Cliente")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Cliente")">
                     <i class="bi bi-people-fill mr-3 text-lg"></i>
-                    <span>Clientes</span>
+                    <span>Cliente</span>
                 </a>
 
-                <a href="@Url.Action("Index", "Empleados")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Empleados")">
+                <a href="@Url.Action("Index", "Empleado")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Empleado")">
                     <i class="bi bi-person-badge-fill mr-3 text-lg"></i>
-                    <span>Empleados</span>
+                    <span>Empleado</span>
                 </a>
                 
-                <a href="@Url.Action("Index", "Usuarios")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Usuarios")">
+                <a href="@Url.Action("Index", "Usuario")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Usuario")">
                     <i class="bi bi-shield-lock-fill mr-3 text-lg"></i>
-                    <span>Usuarios</span>
+                    <span>Usuario</span>
                 </a>
 
                 <p class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 mt-6">Inventario & Taller</p>
 
-                <a href="@Url.Action("Index", "Repuestos")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Repuestos")">
+                <a href="@Url.Action("Index", "Repuesto")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Repuesto")">
                     <i class="bi bi-box-seam-fill mr-3 text-lg"></i>
                     <span>Inventario</span>
                 </a>
                 
-                <a href="@Url.Action("Index", "Herramientas")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Herramientas")">
+                <a href="@Url.Action("Index", "Herramienta")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Herramienta")">
                     <i class="bi bi-tools mr-3 text-lg"></i>
-                    <span>Herramientas</span>
+                    <span>Herramienta</span>
                 </a>
 
-                <a href="@Url.Action("Index", "OtHerramientas")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OtHerramientas")">
+                <a href="@Url.Action("Index", "OtHerramienta")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OtHerramienta")">
                     <i class="bi bi-tools mr-3 text-lg"></i>
-                    <span>Pedidos de Herramientas</span>
+                    <span>Pedidos de Herramienta</span>
                 </a>
                 
-                 <a href="@Url.Action("Create", "PedidosRepuestos")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "PedidosRepuestos")">
+                 <a href="@Url.Action("Create", "PedidoRepuesto")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "PedidoRepuesto")">
                     <i class="bi bi-cart-fill mr-3 text-lg"></i>
                     <span>Pedidos Compra</span>
                 </a>
                 
-                <a href="@Url.Action("Index", "Proveedores")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Proveedores")">
+                <a href="@Url.Action("Index", "Proveedor")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Proveedor")">
                     <i class="bi bi-building-fill mr-3 text-lg"></i>
-                    <span>Proveedores</span>
+                    <span>Proveedor</span>
                 </a>
 
-                <a href="@Url.Action("Index", "OtRepuestos")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OtRepuestos")">
+                <a href="@Url.Action("Index", "OtRepuesto")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OtRepuesto")">
                     <i class="bi bi-box-seam-fill mr-3 text-lg"></i>
-                    <span>Uso de Repuestos</span>
+                    <span>Uso de Repuesto</span>
                 </a>
             }
 
@@ -154,27 +154,27 @@
             {
                 <p class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 mt-2">Mi Trabajo</p>
 
-                <a href="@Url.Action("MisOTs", "OrdenesTrabajo")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OrdenesTrabajo")">
+                <a href="@Url.Action("MisOTs", "OrdenTrabajo")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OrdenTrabajo")">
                     <i class="bi bi-clipboard-check-fill mr-3 text-lg"></i>
-                    <span>Mis Ã“rdenes</span>
+                    <span>Mis Órdenes</span>
                 </a>
 
-                <a href="@Url.Action("Index", "Herramientas")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Herramientas")">
+                <a href="@Url.Action("Index", "Herramienta")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Herramienta")">
                     <i class="bi bi-tools mr-3 text-lg"></i>
-                    <span>Herramientas</span>
+                    <span>Herramienta</span>
                 </a>
 
-                <a href="@Url.Action("MisHerramientas", "OtHerramientas")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OtHerramientas")">
+                <a href="@Url.Action("MisHerramientas", "OtHerramienta")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "OtHerramienta")">
                     <i class="bi bi-tools mr-3 text-lg"></i>
-                    <span>Mis Herramientas</span>
+                    <span>Mis Herramienta</span>
                 </a>
 
-                <a href="@Url.Action("Index", "Repuestos")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Repuestos")">
+                <a href="@Url.Action("Index", "Repuesto")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "Repuesto")">
                     <i class="bi bi-search mr-3 text-lg"></i>
-                    <span>CatÃ¡logo Repuestos</span>
+                    <span>Catálogo Repuesto</span>
                 </a>
                 
-                <a href="@Url.Action("Create", "PedidosRepuestos")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "PedidosRepuestos")">
+                <a href="@Url.Action("Create", "PedidoRepuesto")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController!, "PedidoRepuesto")">
                     <i class="bi bi-cart-plus-fill mr-3 text-lg"></i>
                     <span>Solicitar Repuesto</span>
                 </a>
@@ -189,17 +189,17 @@
                     <img src="@avatarPath" class="w-10 h-10 rounded-full object-cover border-2 border-primary shadow-sm" alt="Avatar">
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-bold text-gray-800 truncate">@User.Identity.Name</p>
-                        <a href="@Url.Action("Perfil", "Usuarios")" class="text-xs text-gray-500 hover:text-primary truncate block">Ver Perfil</a>
+                        <a href="@Url.Action("Perfil", "Usuario")" class="text-xs text-gray-500 hover:text-primary truncate block">Ver Perfil</a>
                     </div>
-                    <a href="@Url.Action("Logout", "Usuarios")" title="Cerrar SesiÃ³n" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <a href="@Url.Action("Logout", "Usuario")" title="Cerrar Sesión" class="text-gray-400 hover:text-red-500 transition-colors">
                         <i class="bi bi-box-arrow-right text-xl"></i>
                     </a>
                 </div>
             }
             else
             {
-                 <a asp-controller="Usuarios" asp-action="Login" class="block w-full text-center bg-primary text-white py-2 rounded-lg shadow hover:bg-indigo-700 transition font-medium">
-                     Iniciar SesiÃ³n
+                 <a asp-controller="Usuario" asp-action="Login" class="block w-full text-center bg-primary text-white py-2 rounded-lg shadow hover:bg-indigo-700 transition font-medium">
+                     Iniciar Sesión
                  </a>
             }
         </div>

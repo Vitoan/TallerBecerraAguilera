@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Data;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class ImagenHerramientaRepositorio
+    public class ImagenHerramientaRepositorio : IImagenHerramientaRepositorio
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
@@ -19,7 +20,7 @@ namespace TallerBecerraAguilera.Repositorios
         {
             if (imagen.Archivo != null)
             {
-                string carpeta = Path.Combine(_env.WebRootPath, "uploads/herramientas");
+                string carpeta = Path.Combine(_env.WebRootPath, "uploads/herramienta");
                 Directory.CreateDirectory(carpeta);
 
                 string nombreArchivo = Guid.NewGuid() + Path.GetExtension(imagen.Archivo.FileName);
@@ -30,31 +31,32 @@ namespace TallerBecerraAguilera.Repositorios
                     await imagen.Archivo.CopyToAsync(stream);
                 }
 
-                imagen.Url = "/uploads/herramientas/" + nombreArchivo;
+                imagen.Url = "/uploads/herramienta/" + nombreArchivo;
             }
 
-            _context.ImagenHerramientas.Add(imagen);
+            _context.ImagenHerramienta.Add(imagen);
             await _context.SaveChangesAsync();
         }
 
         public async Task<List<ImagenHerramienta>> ObtenerPorHerramientaAsync(int herramientaId)
         {
-            return await _context.ImagenHerramientas
+            return await _context.ImagenHerramienta
                 .Where(x => x.HerramientaId == herramientaId)
                 .ToListAsync();
         }
 
         public async Task EliminarAsync(int id)
         {
-            var img = await _context.ImagenHerramientas.FindAsync(id);
+            var img = await _context.ImagenHerramienta.FindAsync(id);
             if (img == null) return;
 
             string rutaFisica = Path.Combine(_env.WebRootPath, img.Url.TrimStart('/'));
             if (File.Exists(rutaFisica))
                 File.Delete(rutaFisica);
 
-            _context.ImagenHerramientas.Remove(img);
+            _context.ImagenHerramienta.Remove(img);
             await _context.SaveChangesAsync();
         }
     }
 }
+

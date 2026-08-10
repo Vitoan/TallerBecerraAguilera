@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -9,13 +10,13 @@ namespace TallerBecerraAguilera.Controllers
     [Authorize]
     public class HomeController : Controller
     {
-        private readonly OrdenTrabajoRepositorio _ordenTrabajoRepositorio;
-        private readonly EmpleadoRepositorio _empleadoRepositorio;
+        private readonly IOrdenTrabajoRepositorio _ordenTrabajoRepositorio;
+        private readonly IEmpleadoRepositorio _empleadoRepositorio;
 
-        public HomeController(OrdenTrabajoRepositorio ordenTrabajoRepositorio, EmpleadoRepositorio empleadoRepositorio)
+        public HomeController(IOrdenTrabajoRepositorio IOrdenTrabajoRepositorio, IEmpleadoRepositorio IEmpleadoRepositorio)
         {
-            _ordenTrabajoRepositorio = ordenTrabajoRepositorio;
-            _empleadoRepositorio = empleadoRepositorio;
+            _ordenTrabajoRepositorio = IOrdenTrabajoRepositorio;
+            _empleadoRepositorio = IEmpleadoRepositorio;
         }
 
         public async Task<IActionResult> Index()
@@ -41,7 +42,7 @@ namespace TallerBecerraAguilera.Controllers
                 var claimId = User.FindFirst("Id");
                 if (claimId == null || !int.TryParse(claimId.Value, out int usuarioId))
                 {
-                    return RedirectToAction("Login", "Usuarios");
+                    return RedirectToAction("Login", "Usuario");
                 }
 
                 var empleado = await _empleadoRepositorio.GetByUsuarioIdAsync(usuarioId);
@@ -55,7 +56,7 @@ namespace TallerBecerraAguilera.Controllers
                 return View("IndexEmpleado", empleado); 
             }
 
-            return RedirectToAction("Login", "Usuarios");
+            return RedirectToAction("Login", "Usuario");
         }
 
         public IActionResult Restringido()
@@ -64,3 +65,4 @@ namespace TallerBecerraAguilera.Controllers
         }
     }
 }
+

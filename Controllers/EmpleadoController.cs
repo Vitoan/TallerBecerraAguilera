@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Repositorios;
 using Microsoft.AspNetCore.Authorization;
@@ -7,11 +8,11 @@ using System.Threading.Tasks;
 namespace TallerBecerraAguilera.Controllers
 {
     [Authorize(Roles = "Administrador")]
-    public class EmpleadosController : Controller
+    public class EmpleadoController : Controller
     {
-        private readonly EmpleadoRepositorio _repo;
+        private readonly IEmpleadoRepositorio _repo;
 
-        public EmpleadosController(EmpleadoRepositorio repo)
+        public EmpleadoController(IEmpleadoRepositorio repo)
         {
             _repo = repo;
         }
@@ -19,8 +20,8 @@ namespace TallerBecerraAguilera.Controllers
         public async Task<IActionResult> Index(int? pageNumber)
         {
             int pageSize = 10;
-            var empleados = await _repo.GetAllPaginatedAsync(pageNumber ?? 1, pageSize);
-            return View(empleados);
+            var empleado = await _repo.GetAllPaginatedAsync(pageNumber ?? 1, pageSize);
+            return View(empleado);
         }
 
         public async Task<IActionResult> Details(int id)
@@ -34,7 +35,7 @@ namespace TallerBecerraAguilera.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Empleados empleado)
+        public async Task<IActionResult> Create(Empleado empleado)
         {
             if (ModelState.IsValid)
             {
@@ -53,7 +54,7 @@ namespace TallerBecerraAguilera.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Empleados empleado)
+        public async Task<IActionResult> Edit(int id, Empleado empleado)
         {
             if (id != empleado.Id) return BadRequest();
             if (ModelState.IsValid)
@@ -81,3 +82,5 @@ namespace TallerBecerraAguilera.Controllers
         }
     }
 }
+
+

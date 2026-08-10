@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Data;
 using System.Collections.Generic;
@@ -8,35 +9,35 @@ using TallerBecerraAguilera.Helpers;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class OrdenTrabajoRepositorio
+    public class OrdenTrabajoRepositorio : IOrdenTrabajoRepositorio
     {
         
-        public IQueryable<OrdenesTrabajo> Query()
+        public IQueryable<OrdenTrabajo> Query()
         {
-            return _context.OrdenesTrabajo
+            return _context.OrdenTrabajo
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
                 .Include(o => o.Empleado)
                 .AsQueryable();
         }
 
-        public async Task<Empleados?> GetEmpleadoByUserIdAsync(int usuarioId)
+        public async Task<Empleado?> GetEmpleadoByUserIdAsync(int usuarioId)
         {
-            return await _context.Empleados
+            return await _context.Empleado
                 .FirstOrDefaultAsync(e => e.UsuarioId == usuarioId);
         }
 
-        public async Task<PaginatedList<OrdenesTrabajo>> GetAllPaginatedAsync(int pageIndex, int pageSize)
+        public async Task<PaginatedList<OrdenTrabajo>> GetAllPaginatedAsync(int pageIndex, int pageSize)
         {
             // Preparamos la consulta pero NO la ejecutamos todavía (no usamos ToListAsync aquí)
-            var query = _context.OrdenesTrabajo
+            var query = _context.OrdenTrabajo
                 .Include(o => o.Vehiculo).ThenInclude(v => v!.Cliente)
                 .Include(o => o.Empleado)
                 .OrderByDescending(o => o.FechaIngreso) // Ordenamos por fecha (las más nuevas primero)
                 .AsQueryable();
 
             // El helper se encarga de ejecutar el SQL con LIMIT y OFFSET
-            return await PaginatedList<OrdenesTrabajo>.CreateAsync(query, pageIndex, pageSize);
+            return await PaginatedList<OrdenTrabajo>.CreateAsync(query, pageIndex, pageSize);
         }
         private readonly ApplicationDbContext _context;
 
@@ -45,9 +46,9 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<List<OrdenesTrabajo>> GetAllAsync()
+        public async Task<List<OrdenTrabajo>> GetAllAsync()
         {
-            return await _context.OrdenesTrabajo
+            return await _context.OrdenTrabajo
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
                 .Include(o => o.Empleado)
@@ -55,92 +56,92 @@ namespace TallerBecerraAguilera.Repositorios
                 .ToListAsync();
         }
 
-        public async Task<OrdenesTrabajo?> GetByIdAsync(int id)
+        public async Task<OrdenTrabajo?> GetByIdAsync(int id)
         {
-            return await _context.OrdenesTrabajo
+            return await _context.OrdenTrabajo
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
                 .Include(o => o.Empleado)
                 .FirstOrDefaultAsync(o => o.Id == id);
         }
 
-        public async Task AddAsync(OrdenesTrabajo ot)
+        public async Task AddAsync(OrdenTrabajo ot)
         {
             ot.Created_at = DateTime.Now;
             ot.Updated_at = DateTime.Now;
             if (ot.FechaIngreso == default)
                 ot.FechaIngreso = DateTime.Now;
 
-            _context.OrdenesTrabajo.Add(ot);
+            _context.OrdenTrabajo.Add(ot);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(OrdenesTrabajo ot)
+        public async Task UpdateAsync(OrdenTrabajo ot)
         {
             ot.Updated_at = DateTime.Now;
-            _context.OrdenesTrabajo.Update(ot);
+            _context.OrdenTrabajo.Update(ot);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
         {
-            // Primero borrar los OtHerramientas relacionados
-            var herramientas = await _context.OtHerramientas
+            // Primero borrar los OtHerramienta relacionados
+            var herramienta = await _context.OtHerramienta
                 .Where(h => h.ot_id == id)
                 .ToListAsync();
-            if (herramientas.Any())
-                _context.OtHerramientas.RemoveRange(herramientas);
+            if (herramienta.Any())
+                _context.OtHerramienta.RemoveRange(herramienta);
 
-            // Después borrar los OtRepuestos relacionados
-            var repuestos = await _context.OtRepuestos
+            // Después borrar los OtRepuesto relacionados
+            var repuesto = await _context.OtRepuesto
                 .Where(r => r.ot_id == id)
                 .ToListAsync();
-            if (repuestos.Any())
-                _context.OtRepuestos.RemoveRange(repuestos);
+            if (repuesto.Any())
+                _context.OtRepuesto.RemoveRange(repuesto);
 
             // Por último, borrar la Orden de Trabajo
-            var ot = await _context.OrdenesTrabajo.FindAsync(id);
+            var ot = await _context.OrdenTrabajo.FindAsync(id);
             if (ot != null)
-                _context.OrdenesTrabajo.Remove(ot);
+                _context.OrdenTrabajo.Remove(ot);
 
             await _context.SaveChangesAsync();
         }
 
         public async Task<bool> ExistsAsync(int id)
         {
-            return await _context.OrdenesTrabajo.AnyAsync(o => o.Id == id);
+            return await _context.OrdenTrabajo.AnyAsync(o => o.Id == id);
         }
 
-        public async Task<IEnumerable<Vehiculos>> GetAllVehiculosAsync()
+        public async Task<IEnumerable<Vehiculo>> GetAllVehiculosAsync()
         {
-            return await _context.Vehiculos.Include(v => v.Cliente).ToListAsync();
+            return await _context.Vehiculo.Include(v => v.Cliente).ToListAsync();
         }
 
-        public async Task<IEnumerable<Empleados>> GetAllEmpleadosAsync()
+        public async Task<IEnumerable<Empleado>> GetAllEmpleadosAsync()
         {
-            return await _context.Empleados.ToListAsync();
+            return await _context.Empleado.ToListAsync();
         }
 
         public async Task<int> GetCountByEstadoAsync(EstadoOrden estado)
         {
-            return await _context.OrdenesTrabajo.CountAsync(o => o.Estado == estado);
+            return await _context.OrdenTrabajo.CountAsync(o => o.Estado == estado);
         }
 
         public async Task<int> GetStockCriticoCountAsync()
         {
-            return await _context.Repuestos
+            return await _context.Repuesto
                 .CountAsync(r => r.cantidadStock <= r.stockMinimo && r.stockMinimo > 0);
         }
 
         public async Task<int> GetCountByEmpleadoAndEstadoAsync(int empleadoId, EstadoOrden estado)
         {
-            return await _context.OrdenesTrabajo
+            return await _context.OrdenTrabajo
                 .CountAsync(o => o.EmpleadoId == empleadoId && o.Estado == estado);
         }
 
-        public async Task<List<OrdenesTrabajo>> GetByEmpleadoAsync(int empleadoId)
+        public async Task<List<OrdenTrabajo>> GetByEmpleadoAsync(int empleadoId)
         {
-            return await _context.OrdenesTrabajo
+            return await _context.OrdenTrabajo
                 .Where(o => o.EmpleadoId == empleadoId)
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
@@ -149,9 +150,9 @@ namespace TallerBecerraAguilera.Repositorios
                 .ToListAsync();
         }
 
-        public async Task<PaginatedList<OrdenesTrabajo>> GetByEmpleadoPaginatedAsync(int empleadoId, int pageIndex, int pageSize)
+        public async Task<PaginatedList<OrdenTrabajo>> GetByEmpleadoPaginatedAsync(int empleadoId, int pageIndex, int pageSize)
         {
-            var query = _context.OrdenesTrabajo
+            var query = _context.OrdenTrabajo
                 .Where(o => o.EmpleadoId == empleadoId)
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
@@ -159,15 +160,16 @@ namespace TallerBecerraAguilera.Repositorios
                 .OrderByDescending(o => o.FechaIngreso)
                 .AsQueryable();
 
-            return await PaginatedList<OrdenesTrabajo>.CreateAsync(query, pageIndex, pageSize);
+            return await PaginatedList<OrdenTrabajo>.CreateAsync(query, pageIndex, pageSize);
         }
 
-        public async Task<List<OrdenesTrabajo>> ObtenerPorEmpleadoYEstadoAsync(int empleadoId, EstadoOrden estado)
+        public async Task<List<OrdenTrabajo>> ObtenerPorEmpleadoYEstadoAsync(int empleadoId, EstadoOrden estado)
     {
-            return await _context.OrdenesTrabajo
+            return await _context.OrdenTrabajo
                 .Where(o => o.EmpleadoId == empleadoId && o.Estado == estado)
                 .OrderBy(o => o.Id)
                 .ToListAsync();
         }
     }
 }
+

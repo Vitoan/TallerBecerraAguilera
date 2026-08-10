@@ -1,14 +1,15 @@
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Data;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class RepuestoRepositorio
+    public class RepuestoRepositorio : IRepuestoRepositorio
     {
-        public IQueryable<Repuestos> Query()
+        public IQueryable<Repuesto> Query()
         {
-            return _context.Repuestos
+            return _context.Repuesto
                 .Include(r => r.Proveedor)
                 .AsQueryable();
         }
@@ -20,40 +21,40 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<IEnumerable<Repuestos>> GetAllAsync()
+        public async Task<IEnumerable<Repuesto>> GetAllAsync()
         {
-            return await _context.Repuestos
+            return await _context.Repuesto
                 .Include(r => r.Proveedor)
                 .ToListAsync();
         }
 
-        public async Task<Repuestos?> GetByIdAsync(int id)
+        public async Task<Repuesto?> GetByIdAsync(int id)
         {
-            return await _context.Repuestos
+            return await _context.Repuesto
                 .Include(r => r.Proveedor)
                 .FirstOrDefaultAsync(r => r.id == id);
         }
 
-        public async Task AddAsync(Repuestos repuesto)
+        public async Task AddAsync(Repuesto repuesto)
         {
-            _context.Repuestos.Add(repuesto);
+            _context.Repuesto.Add(repuesto);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Repuestos repuesto)
+        public async Task UpdateAsync(Repuesto repuesto)
         {
-            _context.Repuestos.Update(repuesto);
+            _context.Repuesto.Update(repuesto);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
         {
-            var repuesto = await _context.Repuestos.FindAsync(id);
+            var repuesto = await _context.Repuesto.FindAsync(id);
             if (repuesto != null)
             {
                 try
                 {
-                    _context.Repuestos.Remove(repuesto);
+                    _context.Repuesto.Remove(repuesto);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateException)
@@ -65,18 +66,18 @@ namespace TallerBecerraAguilera.Repositorios
 
         public async Task<bool> ExistsAsync(int id)
         {
-            return await _context.Repuestos.AnyAsync(r => r.id == id);
+            return await _context.Repuesto.AnyAsync(r => r.id == id);
         }
 
         public async Task<int> ContarStockCritico()
         {
-            return await _context.Repuestos
+            return await _context.Repuesto
                 .CountAsync(r => r.cantidadStock <= r.stockMinimo && r.stockMinimo > 0);
         }
 
         public async Task AumentarStockAsync(int repuestoId, int cantidad)
         {
-            var repuesto = await _context.Repuestos.FindAsync(repuestoId);
+            var repuesto = await _context.Repuesto.FindAsync(repuestoId);
             if (repuesto != null)
             {
                 repuesto.cantidadStock += cantidad;
@@ -86,7 +87,7 @@ namespace TallerBecerraAguilera.Repositorios
 
         public async Task DescontarStockAsync(int repuestoId, int cantidad)
         {
-            var repuesto = await _context.Repuestos.FindAsync(repuestoId);
+            var repuesto = await _context.Repuesto.FindAsync(repuestoId);
             if (repuesto != null && repuesto.cantidadStock >= cantidad)
             {
                 repuesto.cantidadStock -= cantidad;
@@ -95,3 +96,4 @@ namespace TallerBecerraAguilera.Repositorios
         }
     }
 }
+

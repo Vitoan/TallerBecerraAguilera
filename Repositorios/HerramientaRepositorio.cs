@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Models;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class HerramientaRepositorio
+    public class HerramientaRepositorio : IHerramientaRepositorio
     {
         private readonly ApplicationDbContext _context;
 
@@ -13,23 +14,23 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<IEnumerable<Herramientas>> GetAllAsync()
+        public async Task<IEnumerable<Herramienta>> GetAllAsync()
         {
-            return await _context.Herramientas.ToListAsync();
+            return await _context.Herramienta.ToListAsync();
         }
 
-        public async Task<Herramientas?> GetByIdAsync(int id)
+        public async Task<Herramienta?> GetByIdAsync(int id)
         {
-            return await _context.Herramientas.FindAsync(id);
+            return await _context.Herramienta.FindAsync(id);
         }
 
-        public async Task AddAsync(Herramientas herramienta)
+        public async Task AddAsync(Herramienta herramienta)
         {
             _context.Add(herramienta);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Herramientas herramienta)
+        public async Task UpdateAsync(Herramienta herramienta)
         {
             _context.Update(herramienta);
             await _context.SaveChangesAsync();
@@ -38,13 +39,13 @@ namespace TallerBecerraAguilera.Repositorios
         // Delete con manejo de FK
         public async Task<(bool ok, string mensaje)> DeleteAsync(int id)
         {
-            var herramienta = await _context.Herramientas.FindAsync(id);
+            var herramienta = await _context.Herramienta.FindAsync(id);
             if (herramienta == null)
                 return (false, "La herramienta no existe.");
 
             try
             {
-                _context.Herramientas.Remove(herramienta);
+                _context.Herramienta.Remove(herramienta);
                 await _context.SaveChangesAsync();
                 return (true, "Herramienta eliminada correctamente.");
             }
@@ -58,9 +59,10 @@ namespace TallerBecerraAguilera.Repositorios
             }
         }
 
-        public IQueryable<Herramientas> Query()
+        public IQueryable<Herramienta> Query()
         {
-            return _context.Herramientas.AsQueryable();
+            return _context.Herramienta.AsQueryable();
         }
     }
 }
+

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Repositorios;
-using TallerBecerraAguilera.Models.ViewModels;
+using TallerBecerraAguilera.ViewModels;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -9,9 +10,9 @@ namespace TallerBecerraAguilera.ViewComponents
 {
     public class UltimasOTsEmpleadoViewComponent : ViewComponent
     {
-        private readonly OrdenTrabajoRepositorio _repo;
+        private readonly IOrdenTrabajoRepositorio _repo;
 
-        public UltimasOTsEmpleadoViewComponent(OrdenTrabajoRepositorio repo)
+        public UltimasOTsEmpleadoViewComponent(IOrdenTrabajoRepositorio repo)
         {
             _repo = repo;
         }
@@ -38,3 +39,5 @@ namespace TallerBecerraAguilera.ViewComponents
         }
     }
 }
+
+

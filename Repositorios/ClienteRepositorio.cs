@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Helpers;
@@ -8,19 +9,19 @@ using System.Linq;
 
 namespace TallerBecerraAguilera.Repositorios
 {
-    public class ClienteRepositorio
+    public class ClienteRepositorio : IClienteRepositorio
     {
-        public IQueryable<Clientes> Query()
+        public IQueryable<Cliente> Query()
         {
-            return _context.Clientes.AsQueryable();
+            return _context.Cliente.AsQueryable();
         }
 
-        public async Task<List<Clientes>> BuscarPorTerminoAsync(string term)
+        public async Task<List<Cliente>> BuscarPorTerminoAsync(string term)
         {
             if (string.IsNullOrEmpty(term)) 
-                return new List<Clientes>();
+                return new List<Cliente>();
 
-            return await _context.Clientes
+            return await _context.Cliente
                 .Where(c => c.Nombre.Contains(term) || 
                             c.Apellido.Contains(term) || 
                             c.Dni.Contains(term))
@@ -35,46 +36,46 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        // Obtener todos los clientes (LISTAR)
-        public async Task<List<Clientes>> GetAllAsync()
+        // Obtener todos los cliente (LISTAR)
+        public async Task<List<Cliente>> GetAllAsync()
         {
-            return await _context.Clientes.ToListAsync();
+            return await _context.Cliente.ToListAsync();
         }
 
         // Obtener un cliente por ID (INCLUYE VEHÍCULOS para la vista Details)
-        public async Task<Clientes?> GetByIdAsync(int id)
+        public async Task<Cliente?> GetByIdAsync(int id)
         {
-            return await _context.Clientes
-                .Include(c => c.Vehiculos) // Carga los vehículos asociados
+            return await _context.Cliente
+                .Include(c => c.Vehiculo) // Carga los vehículos asociados
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
         
         // Obtener por DNI (para validación de unicidad)
-        public async Task<Clientes?> GetByDniAsync(string dni)
+        public async Task<Cliente?> GetByDniAsync(string dni)
         {
-            return await _context.Clientes.FirstOrDefaultAsync(c => c.Dni == dni);
+            return await _context.Cliente.FirstOrDefaultAsync(c => c.Dni == dni);
         }
 
         // Comprobar existencia (para manejo de concurrencia en Edit)
         public async Task<bool> ExistsAsync(int id)
         {
-            return await _context.Clientes.AnyAsync(c => c.Id == id);
+            return await _context.Cliente.AnyAsync(c => c.Id == id);
         }
 
         // Agregar un nuevo cliente (CREAR)
-        public async Task AddAsync(Clientes cliente)
+        public async Task AddAsync(Cliente cliente)
         {
             cliente.Created_at = DateTime.Now;
             cliente.Updated_at = DateTime.Now;
-            _context.Clientes.Add(cliente);
+            _context.Cliente.Add(cliente);
             await _context.SaveChangesAsync();
         }
 
         // Actualizar un cliente existente (ACTUALIZAR)
-        public async Task UpdateAsync(Clientes cliente)
+        public async Task UpdateAsync(Cliente cliente)
         {
             cliente.Updated_at = DateTime.Now;
-            _context.Clientes.Update(cliente);
+            _context.Cliente.Update(cliente);
             await _context.SaveChangesAsync();
         }
 
@@ -88,7 +89,7 @@ namespace TallerBecerraAguilera.Repositorios
                 if (cliente == null)
                     return (false, "Cliente no encontrado.");
 
-                _context.Clientes.Remove(cliente);
+                _context.Cliente.Remove(cliente);
                 await _context.SaveChangesAsync();
                 return (true, "Cliente eliminado correctamente.");
             }
