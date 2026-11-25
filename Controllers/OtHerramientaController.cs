@@ -99,13 +99,27 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(OtHerramienta modelo)
         {
+            var usuarioIdClaim = User.FindFirst("Id")?.Value;
+            if (!int.TryParse(usuarioIdClaim, out int usuarioId)) return Forbid();
+
+            var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
+            if (empleado == null) return Forbid();
+
+            modelo.empleado_id = empleado.Id;
+
+            var herramienta = await _herramientasRepo.GetByIdAsync(modelo.herramienta_id);
+            var ots = await _otRepo.ObtenerPorEmpleadoYEstadoAsync(empleado.Id, EstadoOrden.EnReparacion);
+
+            if (herramienta == null || herramienta.Estado != EstadoHerramienta.Disponible)
+                ModelState.AddModelError("", "La herramienta ya no está disponible para préstamo.");
+
+            if (!ots.Any(o => o.Id == modelo.ot_id))
+                ModelState.AddModelError("ot_id", "Debe seleccionar una Orden de Trabajo propia en reparación.");
+
             if (!ModelState.IsValid)
             {
-                ViewBag.Herramienta = await _herramientasRepo.GetByIdAsync(modelo.herramienta_id);
-                ViewBag.OTs = await _otRepo.ObtenerPorEmpleadoYEstadoAsync(
-                    modelo.empleado_id,
-                    EstadoOrden.EnReparacion);
-
+                ViewBag.Herramienta = herramienta;
+                ViewBag.OTs = ots;
                 return View(modelo);
             }
 
@@ -113,12 +127,8 @@ namespace TallerBecerraAguilera.Controllers
 
             await _repo.CrearAsync(modelo);
 
-            var herramienta = await _herramientasRepo.GetByIdAsync(modelo.herramienta_id);
-            if (herramienta != null)
-            {
-                herramienta.Estado = EstadoHerramienta.EnUso;
-                await _herramientasRepo.UpdateAsync(herramienta);
-            }
+            herramienta!.Estado = EstadoHerramienta.EnUso;
+            await _herramientasRepo.UpdateAsync(herramienta);
 
             return RedirectToAction("Index", "Herramienta");
         }

@@ -254,7 +254,10 @@ namespace TallerBecerraAguilera.Controllers
             if (empleado == null) return Forbid();
 
             if (ot.EmpleadoId != empleado.Id)
-                return Forbid();    
+                return Forbid();
+
+            if (!Enum.IsDefined(typeof(EstadoOrden), nuevoEstado))
+                return BadRequest("Estado inválido.");
 
             ot.Estado = (EstadoOrden)nuevoEstado;
             await _otRepositorio.UpdateAsync(ot);

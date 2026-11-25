@@ -47,6 +47,9 @@ namespace TallerBecerraAguilera.Repositorios
             int empleadoId,
             int cantidad)
         {
+            if (cantidad <= 0)
+                return (false, "La cantidad debe ser mayor a cero.");
+
             using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
@@ -60,21 +63,24 @@ namespace TallerBecerraAguilera.Repositorios
                 if (repuesto.cantidadStock < cantidad)
                     return (false, "No hay stock suficiente para este repuesto.");
 
-                bool existe = await _context.OtRepuesto
-                    .AnyAsync(x => x.ot_id == otId && x.repuesto_id == repuestoId);
+                var existente = await _context.OtRepuesto
+                    .FirstOrDefaultAsync(x => x.ot_id == otId && x.repuesto_id == repuestoId);
 
-                if (existe)
-                    return (false, "Ya usaste este repuesto para esta Orden de Trabajo.");
-
-                var registro = new OtRepuesto
+                if (existente != null)
                 {
-                    ot_id = otId,
-                    repuesto_id = repuestoId,
-                    empleado_id = empleadoId,
-                    cantidad_usada = cantidad
-                };
-
-                _context.OtRepuesto.Add(registro);
+                    existente.cantidad_usada += cantidad;
+                }
+                else
+                {
+                    var registro = new OtRepuesto
+                    {
+                        ot_id = otId,
+                        repuesto_id = repuestoId,
+                        empleado_id = empleadoId,
+                        cantidad_usada = cantidad
+                    };
+                    _context.OtRepuesto.Add(registro);
+                }
 
                 repuesto.cantidadStock -= cantidad;
                 repuesto.updated_at = DateTime.Now;

@@ -62,10 +62,10 @@ namespace TallerBecerraAguilera.Controllers
         public async Task<IActionResult> Create(Vehiculo vehiculo)
         {
             // Poner patente en mayúsculas para consistencia y búsqueda
-            vehiculo.patente = vehiculo.patente.ToUpper();
+            vehiculo.patente = vehiculo.patente?.Trim().ToUpperInvariant() ?? string.Empty;
 
             // 1. Validar unicidad de Patente
-            if (await _vehiculoRepositorio.GetByPatenteAsync(vehiculo.patente) != null)
+            if (!string.IsNullOrEmpty(vehiculo.patente) && await _vehiculoRepositorio.GetByPatenteAsync(vehiculo.patente) != null)
             {
                 ModelState.AddModelError("Patente", "La patente ya está registrada en el sistema.");
             }
@@ -104,12 +104,14 @@ namespace TallerBecerraAguilera.Controllers
             if (id != vehiculo.id) return NotFound();
 
             // Poner patente en mayúsculas para consistencia
-            vehiculo.patente = vehiculo.patente.ToUpper();
+            vehiculo.patente = vehiculo.patente?.Trim().ToUpperInvariant() ?? string.Empty;
 
             if (ModelState.IsValid)
             {
                 // 2. Validación de unicidad de patente en la edición
-                var existingVehiculo = await _vehiculoRepositorio.GetByPatenteAsync(vehiculo.patente);
+                var existingVehiculo = string.IsNullOrEmpty(vehiculo.patente)
+                    ? null
+                    : await _vehiculoRepositorio.GetByPatenteAsync(vehiculo.patente);
 
                 // Si existe un vehículo con esa patente Y NO es el vehículo que estamos editando
                 if (existingVehiculo != null && existingVehiculo.id != vehiculo.id)

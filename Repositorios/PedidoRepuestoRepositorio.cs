@@ -44,11 +44,41 @@ namespace TallerBecerraAguilera.Repositorios
 
         public async Task CambiarEstadoAsync(int pedidoId, EstadoPedido estado)
         {
-            var pedido = await _context.PedidoRepuesto.FindAsync(pedidoId);
-            if (pedido != null)
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
             {
+                var pedido = await _context.PedidoRepuesto
+                    .Include(p => p.Detalles)
+                        .ThenInclude(d => d.Repuesto)
+                    .FirstOrDefaultAsync(p => p.Id == pedidoId);
+
+                if (pedido == null || pedido.Estado != EstadoPedido.Pendiente || estado == EstadoPedido.Pendiente)
+                    return;
+
+                if (estado == EstadoPedido.Recibido)
+                {
+                    foreach (var detalle in pedido.Detalles)
+                    {
+                        detalle.cantidad_recibida = detalle.cantidad_solicitada;
+                        if (detalle.Repuesto != null)
+                        {
+                            detalle.Repuesto.cantidadStock += detalle.cantidad_solicitada;
+                            detalle.Repuesto.updated_at = DateTime.Now;
+                        }
+                    }
+                }
+
                 pedido.Estado = estado;
+                pedido.Updated_at = DateTime.Now;
+
                 await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
         }
 
