@@ -69,7 +69,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             ValidateIssuerSigningKey = true,
             ValidIssuer = configuration["TokenAuthentication:Issuer"],
             ValidAudience = configuration["TokenAuthentication:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(secret))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
         };
     });
 
@@ -83,26 +83,22 @@ if (!app.Environment.IsDevelopment())
 }
 
 // =========================================================================
-// 🚀 INICIALIZACIÓN DE DATOS (CREACIÓN AUTOMÁTICA DEL ADMIN)
+// 🚀 INICIALIZACIÓN DE DATOS (USUARIOS DE PRUEBA: ADMIN Y EMPLEADO)
 // =========================================================================
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
     var hasher = services.GetRequiredService<PasswordHasher<Usuario>>();
-    
+
     // Aplica migraciones pendientes si las hay
     db.Database.Migrate();
 
-    // 👉 AQUÍ ESTÁN TUS CREDENCIALES POR DEFECTO
-    // Si no pones nada en appsettings.json, usará "admin@taller.local" y "Admin123!"
-    var adminEmail = configuration["SeedAdmin:Email"] ?? "admin@taller.local";
+    // 1. Usuario Administrador
+    var adminEmail = configuration["SeedAdmin:Email"] ?? "admin@taller.com";
     var adminPassword = configuration["SeedAdmin:Password"] ?? "Admin123!";
-
-    // Buscamos si ya existe el usuario
     var admin = db.Set<Usuario>().FirstOrDefault(u => u.email == adminEmail);
 
-    // Solo entramos aquí si el usuario NO existe en la base de datos
     if (admin == null)
     {
         admin = new Usuario
@@ -113,13 +109,47 @@ using (var scope = app.Services.CreateScope())
             created_at = DateTime.Now,
             updated_at = DateTime.Now
         };
-
-        // Generamos el hash CORRECTO usando el servicio PasswordHasher
         admin.password_hash = hasher.HashPassword(admin, adminPassword);
-        
         db.Set<Usuario>().Add(admin);
         db.SaveChanges();
-        Console.WriteLine($"[SISTEMA] Usuario Admin creado exitosamente. Email: {adminEmail}");
+
+        // Vincular al Empleado #1 si existe y no tiene usuario asignado
+        var empAdmin = db.Set<Empleado>().FirstOrDefault(e => e.Id == 1 && e.UsuarioId == null);
+        if (empAdmin != null)
+        {
+            empAdmin.UsuarioId = admin.id;
+            db.SaveChanges();
+        }
+        Console.WriteLine($"[SISTEMA] Usuario Admin creado. Email: {adminEmail}");
+    }
+
+    // 2. Usuario Empleado (Mecánico)
+    var empEmail = configuration["SeedEmpleado:Email"] ?? "empleado@taller.com";
+    var empPassword = configuration["SeedEmpleado:Password"] ?? "Mec123!";
+    var empUser = db.Set<Usuario>().FirstOrDefault(u => u.email == empEmail);
+
+    if (empUser == null)
+    {
+        empUser = new Usuario
+        {
+            email = empEmail,
+            rol = "Empleado",
+            avatar_path = "/uploads/avatars/default.jpg",
+            created_at = DateTime.Now,
+            updated_at = DateTime.Now
+        };
+        empUser.password_hash = hasher.HashPassword(empUser, empPassword);
+        db.Set<Usuario>().Add(empUser);
+        db.SaveChanges();
+
+        // Vincular al Empleado #2 si existe y no tiene usuario asignado
+        var empMecanico = db.Set<Empleado>().FirstOrDefault(e => e.Id == 2 && e.UsuarioId == null);
+        if (empMecanico != null)
+        {
+            empMecanico.UsuarioId = empUser.id;
+            db.SaveChanges();
+        }
+        Console.WriteLine($"[SISTEMA] Usuario Empleado creado. Email: {empEmail}");
     }
 }
 // =========================================================================

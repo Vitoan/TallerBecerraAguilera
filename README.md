@@ -1,187 +1,121 @@
 # 🔧 Proyecto Taller Mecánico – Gestión Operativa y Administrativa
 
-![ASP.NET](https://img.shields.io/badge/Backend-ASP.NET%20Core-blue?logo=dotnet)
-![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-blue?logo=microsoftsqlserver)
-![Bootstrap](https://img.shields.io/badge/Frontend-Bootstrap%205-purple?logo=bootstrap)
-![Vue.js](https://img.shields.io/badge/Frontend-Vue.js-green?logo=vue.js)
-![JWT](https://img.shields.io/badge/Seguridad-JWT-orange?logo=jsonwebtokens)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Estado](https://img.shields.io/badge/Estado-En%20Desarrollo-yellow)
+![ASP.NET](https://img.shields.io/badge/Backend-ASP.NET%20Core%208-blue?logo=dotnet)
+![MySQL](https://img.shields.io/badge/Database-MySQL%20%2F%20MariaDB-blue?logo=mysql)
+![Tailwind](https://img.shields.io/badge/Frontend-Razor%20%2B%20Tailwind%20%2F%20Bootstrap-purple)
+![Vue.js](https://img.shields.io/badge/Frontend-Vue.js%203-green?logo=vue.js)
+![JWT](https://img.shields.io/badge/Seguridad-Cookies%20%2B%20JWT-orange?logo=jsonwebtokens)
 
 ---
 
 ## 📘 Descripción
 
-El **Proyecto Taller Mecánico** es una aplicación web desarrollada con **ASP.NET Core MVC** que informatiza la **gestión operativa y administrativa** de un taller mecánico automotor.
+El **Proyecto Taller Mecánico** es una aplicación web desarrollada con **ASP.NET Core MVC (.NET 8)** y **Entity Framework Core (MySQL)** que informatiza la gestión operativa y administrativa de un taller mecánico automotor.
 
-Permite administrar **empleados, vehículos, clientes, órdenes de trabajo (OT), herramientas, repuestos, proveedores y pedidos**, con control de inventario, auditoría de movimientos, generación de informes y funcionalidades avanzadas como préstamos de herramientas y descuentos automáticos de stock.
-
-El sistema soporta **roles diferenciados** (Administrador y Empleado) para restringir accesos, y utiliza **JWT para una API REST** que expone endpoints para consultas y operaciones CRUD externas (probable integración con apps móviles o Postman para pruebas (probable)).
+Permite administrar **empleados, usuarios, clientes, vehículos, órdenes de trabajo (OT), herramientas (con imágenes), repuestos, proveedores y pedidos**, con control automático de stock, préstamo/devolución de herramientas y tablero de reportes.
 
 ---
 
-## 🚀 Tecnologías utilizadas
+## ✅ Ubicación de los Requerimientos Mínimos (Promoción)
 
-| Tipo              | Tecnología                          |
-|-------------------|-------------------------------------|
-| Lenguaje          | C# (.NET 8 LTS)                     |
-| Framework Backend | ASP.NET Core MVC                    |
-| Base de datos     | SQL Server                          |
-| Frontend          | HTML5, CSS3, Bootstrap 5, Razor Views |
-| Frontend Avanzado | Vue.js (para ABM específico)        |
-| Seguridad         | Autenticación JWT + Roles (Authorize) |
-| Archivos          | Upload de avatares y documentos (e.g., facturas de pedidos) |
-| Control de versiones | Git + GitHub                    |
-
----
-
-## 🧩 Funcionalidades principales
-
-- 👥 **ABM de Empleados, Clientes, Vehículos, Proveedores y Repuestos** (CRUD completo con validaciones).
-- 🛠️ **Gestión de Órdenes de Trabajo (OT)**: Creación, asignación de mecánicos, registro de tareas, repuestos y herramientas; actualización de estados (pendiente, en reparación, finalizado, entregado).
-- 🔧 **Préstamo y Control de Herramientas**: Solicitud, retiro/devolución con timestamps, y marcado de estados (disponible, en uso, en mantenimiento).
-- 📦 **Inventario de Repuestos**: Catálogo con filtros, descuento automático al asociar a OT, alertas de stock bajo y generación de pedidos de reposición.
-- 🧾 **Pedidos a Proveedores**: Creación, aprobación por admin, recepción y actualización de stock.
-- 📊 **Informes y Consultas**: Listados por estado, historial por vehículo, productividad por empleado, stock bajo y auditoría de movimientos.
-- 🔐 **Autenticación y Autorización**: Login por email/contraseña con avatares; funcionalidades restringidas por rol (e.g., admins gestionan proveedores, empleados solo OTs).
-- 🕵️ **Auditoría**: Registro de CUD (Create, Update, Delete) por usuario en todas las entidades.
-- 🌐 **API con JWT**: Endpoints protegidos para OT y repuestos (e.g., GET /api/ots, POST /api/repuestos con token).
+| Requerimiento de la Cátedra | Dónde está implementado |
+| :--- | :--- |
+| **4+ clases/tablas relacionadas (incluyendo 1:N)** | 13 entidades en `/Models/` y mapeo en `Data/ApplicationDbContext.cs` (`Cliente 1:N Vehiculo`, `Vehiculo 1:N OrdenTrabajo`, `Proveedor 1:N Repuesto`, `Herramienta 1:N ImagenHerramienta`, relaciones N:N en `DetallePedidoRepuesto`, `OtRepuesto`, `OtHerramienta`). |
+| **Seguridad con Login, `[Authorize]` y Roles** | `Program.cs` (Cookie Auth + FallbackPolicy), `Controllers/UsuarioController.cs` (Login con `PasswordHasher<Usuario>`), y atributos `[Authorize(Roles = "Administrador")]` / `[Authorize(Roles = "Empleado")]` en todos los controladores. |
+| **Avatar en los usuarios** | `Controllers/UsuarioController.cs` (acción `EditarAvatar`) y vista `Views/Usuario/Perfil.cshtml`. Archivos en `wwwroot/uploads/avatars/`. |
+| **Uso de archivos adicional al avatar** | `Controllers/ImagenHerramientaController.cs` y `Repositorios/ImagenHerramientaRepositorio.cs` para subir y eliminar fotografías de herramientas en `wwwroot/uploads/herramienta/`. |
+| **ABM/CRUD con Vue.js vía AJAX** | `Views/Proveedor/Index.cshtml` (Vue 3 + Axios + Token Anti-Forgery) conectado a `Controllers/ProveedorController.cs` (`GetAll`, `Add`, `Update`, `Delete`). |
+| **Listados con paginado en servidor (SQL)** | `Helpers/PaginatedList.cs` (`Skip`/`Take` sobre `IQueryable<T>`), utilizado en `OrdenTrabajoController`, `ClienteController`, `VehiculoController`, `EmpleadoController`, `RepuestoController`, `HerramientaController`, `PedidoRepuestoController` y `UsuarioController`. |
+| **Selección de entidades relacionadas vía AJAX** | Select2 con búsqueda remota en `Views/Vehiculo/Create.cshtml` y `Edit.cshtml` (`/Cliente/BuscarClientes`), `Views/OrdenTrabajo/Create.cshtml` y `Edit.cshtml` (vehículos y empleados), `Views/PedidoRepuesto/` y `Views/DetallePedidoRepuesto/Create.cshtml`. |
+| **API REST con JWT** | `Controllers/Api/AuthApiController.cs` (`POST /api/auth/login`) y `Controllers/Api/RepuestosApiController.cs` protegido con `[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]`. |
+| **Colección de Postman** | `/docs/TallerAPI.postman_collection.json` |
+| **Base de datos** | `/Database/taller_mecanico_db.sql` (y migración EF Core en `/Migrations/`). |
+| **Diagrama ER** | `/docs/ERD_TallerMecanico.png` |
 
 ---
 
-## ⚙️ Roles del sistema
+## ⚙️ Roles del Sistema
 
-### 👑 **Administrador**
-- Gestión completa de empleados, proveedores, herramientas y repuestos.
-- Aprobación/recepción de pedidos y actualización de stock.
-- Acceso a auditoría, informes y configuración de roles.
-- Upload de archivos (e.g., manuales de herramientas).
+### 👑 Administrador
+- Gestión de usuarios, empleados, proveedores (Vue.js), herramientas (y sus imágenes) y catálogo de repuestos.
+- Aprobación y recepción de pedidos de repuestos (actualiza stock automáticamente).
+- Acceso completo a órdenes de trabajo y tablero de reportes.
 
-### 🧑‍🔧 **Empleado**
-- Registro de clientes/vehículos y creación/asignación de OTs.
-- Solicitud/devolución de herramientas y consulta de repuestos.
-- Generación de pedidos (sujeta a aprobación).
-- Acceso restringido a informes básicos.
-
----
-
-## 🔄 Flujo principal de una Orden de Trabajo
-
-1. **Recepción**: Registrar vehículo/cliente y crear OT (descripción de falla, fecha estimada).
-2. **Asignación**: Seleccionar mecánico (búsqueda AJAX) y registrar tareas/repuestos/herramientas.
-3. **Ejecución**: Préstamo de herramientas (AJAX), descuento de stock al usar repuestos.
-4. **Cierre**: Actualizar estado, finalizar y entregar (auditoría automática).
-5. **Post-entrega**: Generar informe de historial o productividad.
-
----
-
-## 📋 Informes y consultas disponibles
-
-| Informe                  | Descripción                                      |
-|--------------------------|--------------------------------------------------|
-| Órdenes por estado       | Filtrado por pendiente/en reparación/finalizada/entregada (paginado server-side). |
-| Herramientas por estado  | Disponible/en uso/en mantenimiento; quién la tiene. |
-| Stock bajo               | Repuestos < mínimo; alertas y pedidos pendientes. |
-| Pedidos por fecha/proveedor | Estados: pendiente/recibido/cancelado.          |
-| Historial de vehículo    | Todas las OTs y reparaciones (búsqueda por patente). |
-| Productividad empleado   | Cantidad de OTs finalizadas en período (AJAX).   |
+### 🧑‍🔧 Empleado (Mecánico)
+- Visualización y avance de sus Órdenes de Trabajo asignadas (`MisOTs`).
+- Préstamo y devolución de herramientas para una OT (`OtHerramienta`).
+- Imputación de repuestos consumidos en una OT con descuento automático de stock (`OtRepuesto`).
+- Gestión de su perfil personal, cambio de contraseña y avatar.
 
 ---
 
 ## 📊 Diagrama de Entidad-Relación (ERD)
 
-El modelo de datos incluye **8 entidades principales** con relaciones 1:N y N:N:
+![ERD Diagram](docs/ERD_TallerMecanico.png)
 
-- **Cliente (1) → Vehículo (N)**: Un cliente tiene múltiples vehículos.
-- **Vehículo (1) → OT (N)**: Múltiples OTs por vehículo.
-- **Empleado (1) → OT (N)**: Mecánico asignado a OTs.
-- **OT (N) → Repuesto (N)** (junction table): Repuestos usados en OT (descuento stock).
-- **OT (N) → Herramienta (N)** (junction): Herramientas prestadas.
-- **Repuesto (N) → Pedido (N)**: Repuestos solicitados en pedidos.
-- **Proveedor (1) → Pedido (N)**: Pedidos por proveedor.
-- **Usuario (1) → Empleado (1)**: Autenticación ligada a empleados (roles).
+---
 
-![ERD Diagram](https://github.com/Vitoan/TallerBecerraAguilera/blob/main/docs/ERD_TallerMecanico.png)  
-*(Diagrama generado con xampp diseñador).*
+## ▶️ Cómo Ejecutar el Proyecto
 
-Relaciones clave: Al menos 4 tablas con 1:N (e.g., Cliente-Vehículo, Vehículo-OT).
-
-
-## 🧠 Cómo ejecutar el proyecto (Futuro)
-
-### 🪜 1. Clonar el repositorio
+### 1. Clonar el repositorio
 ```bash
 git clone https://github.com/Vitoan/TallerBecerraAguilera.git
 cd TallerBecerraAguilera
 ```
 
-### 🧩 2. Crear la base de datos en SQL 
-```sql
-CREATE DATABASE taller_mecanico_db;
+### 2. Importar la Base de Datos (XAMPP / MySQL)
+1. Iniciar **MySQL** en XAMPP (puerto `3306`, usuario `root`, sin contraseña).
+2. Importar el archivo `/Database/taller_mecanico_db.sql` desde **phpMyAdmin** (crea automáticamente la base `taller_mecanico_db`, tablas, relaciones y datos de prueba).
 
-USE taller_mecanico_db;
-```
-- Importar `/Database/taller_mecanico_db.sql` .
-
-### ⚙️ 3. Configurar conexión en `appsettings.json` (Futuro)
+### 3. Verificar `appsettings.json`
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=TallerMecanicoDB;Trusted_Connection=True;TrustServerCertificate=True;"
+    "DefaultConnection": "Server=localhost;Database=taller_mecanico_db;User=root;Password=;Port=3306;"
   },
-  "Jwt": {
-    "Key": "YourSuperSecretKeyHereAtLeast32Chars",
-    "Issuer": "TallerApp",
-    "Audience": "TallerUsers"
+  "TokenAuthentication": {
+    "SecretKey": "EstaEsUnaClaveSuperSeguraDe32Chars!",
+    "Issuer": "MiTaller",
+    "Audience": "MiTallerUsuarios"
   }
 }
 ```
 
-
-### ▶️ 4. Ejecutar el proyecto (Futuro)
-Desde terminal:
+### 4. Ejecutar el proyecto (.NET 8 SDK)
 ```bash
 dotnet run
 ```
-O desde Visual Studio: Presionar **F5** → “Iniciar depuración”.
+Acceder en el navegador a:
+- **HTTPS:** `https://localhost:7129`
+- **HTTP:** `http://localhost:5144`
 
-### 🌐 5. Acceder desde el navegador
-```
-https://localhost:7001/  # O puerto asignado
-```
-- Login inicial: Ver usuarios abajo.
+*(Al iniciar por primera vez, `Program.cs` genera automáticamente los hashes seguros de los usuarios de prueba y los vincula a los empleados).*
 
 ---
 
-## 👤 Usuarios de Prueba (para Roles)
+## 👤 Usuarios de Prueba
 
-| Rol          | Email                  | Contraseña | Notas |
-|--------------|------------------------|------------|-------|
-| **Admin**    | admin@taller.com      | Admin123! | Acceso total, avatar por default. |
-| **Empleado** | mecanico@taller.com   | Mec123!   | Solo OTs y herramientas; restricciones en admins. |
-
-*(Registrados en seed data; avatares en /wwwroot/uploads/avatars/)*
+| Rol | Email | Contraseña |
+| :--- | :--- | :--- |
+| **Administrador** | `admin@taller.com` | `Admin123!` |
+| **Empleado** | `empleado@taller.com` | `Mec123!` |
 
 ---
 
-## 🔑 API con JWT - Pruebas en Postman (Futuro)
+## 🔑 Pruebas de la API con JWT en Postman
 
-- **Colección**: `/docs/TallerAPI.postman_collection.json` (importar en Postman).
-- **Autenticación**: POST `/api/auth/login` → Obtener token JWT.
-- **Ejemplos**:
-  - GET `/api/ots` (con Bearer Token): Lista OTs paginadas.
-  - POST `/api/repuestos` (con Token, rol Empleado+): Crear repuesto.
-- **Variables Postman**: `baseUrl: https://localhost:7001`, `token: {{jwt_token}}`.
+1. Importar en Postman el archivo `/docs/TallerAPI.postman_collection.json`.
+2. Ejecutar **`POST Login (Admin - Guarda Token Automático)`** (`POST https://localhost:7129/api/auth/login`). El script de test de Postman guarda automáticamente el token en la variable `{{jwt_token}}`.
+3. Probar cualquiera de los endpoints protegidos de `RepuestosApi`:
+   - `GET /api/RepuestosApi/secure`
+   - `GET /api/RepuestosApi/stock`
+   - `GET /api/RepuestosApi/stock-bajo?limite=5`
+   - `POST /api/RepuestosApi`
+   - `DELETE /api/RepuestosApi/{id}`
 
 ---
 
 ## 👥 Autores
 
-**Victor Angel Aguilera y Martin Becerra**  
-📚 Proyecto académico – *Programación Web 2 (2025)*  
-🔗 [GitHub Repo](https://github.com/Vitoan/TallerBecerraAguilera)  
-✉️ Contacto: vitoan@proton.me | martinbecerrasl7@gmail.com 
-
----
-
-> ✨ *“Un auto con buen mantenimiento es un auto seguro y seguro lo llevan al Taller BA ”*
+**Víctor Ángel Aguilera y Martín Becerra**  
+📚 Proyecto académico – *Programación Web 2 / Laboratorio II*

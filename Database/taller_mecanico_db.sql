@@ -1,605 +1,308 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Servidor: 127.0.0.1
--- Tiempo de generación: 16-12-2025 a las 16:21:09
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- =========================================================================
+-- Base de Datos Limpia: Taller Mecánico (TallerBecerraAguilera)
+-- Motor: MySQL / MariaDB (XAMPP - Puerto 3306)
+-- Alineada 100% con ApplicationDbContext y Migration 20260708184210_InitialRefactor
+-- =========================================================================
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+DROP DATABASE IF EXISTS `taller_mecanico_db`;
+CREATE DATABASE `taller_mecanico_db`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Base de datos: `taller_mecanico_db`
---
-CREATE DATABASE IF NOT EXISTS `taller_mecanico_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE `taller_mecanico_db`;
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `clientes`
---
-
-CREATE TABLE `clientes` (
-  `Id` int(11) NOT NULL,
-  `Nombre` varchar(100) NOT NULL,
-  `Apellido` varchar(100) NOT NULL,
-  `Telefono` varchar(20) DEFAULT NULL,
-  `Email` varchar(255) DEFAULT NULL,
-  `Created_at` datetime DEFAULT current_timestamp(),
-  `Updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `Dni` varchar(20) DEFAULT NULL
+-- -------------------------------------------------------------------------
+-- Historial de Migraciones EF Core (evita conflictos al iniciar Program.cs)
+-- -------------------------------------------------------------------------
+CREATE TABLE `__efmigrationshistory` (
+  `MigrationId` varchar(150) NOT NULL,
+  `ProductVersion` varchar(32) NOT NULL,
+  PRIMARY KEY (`MigrationId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `clientes`
---
+INSERT INTO `__efmigrationshistory` (`MigrationId`, `ProductVersion`) VALUES
+('20260708184210_InitialRefactor', '8.0.17');
 
-INSERT INTO `clientes` (`Id`, `Nombre`, `Apellido`, `Telefono`, `Email`, `Created_at`, `Updated_at`, `Dni`) VALUES
-(1, 'Carlos', 'López', '351-1111111', 'carlos@cliente.com', '2025-11-05 22:58:39', '2025-12-10 18:37:15', '12345678'),
-(2, 'Ana', 'Gómez', '351-2222222', 'ana@cliente.com', '2025-11-05 22:58:39', '2025-12-07 13:13:49', '12123123'),
-(3, 'Martin Nahuel', 'Becerra', '02664304069', 'martinbecerrasl7@gmail.com', '2025-12-10 14:07:35', '2025-12-10 14:07:35', '47266622');
+-- -------------------------------------------------------------------------
+-- 1. Tabla: usuario
+-- -------------------------------------------------------------------------
+CREATE TABLE `usuario` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` varchar(255) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `rol` longtext NOT NULL,
+  `avatar_path` varchar(500) DEFAULT '/uploads/avatars/default.jpg',
+  `created_at` datetime(6) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `empleados`
---
-
-CREATE TABLE `empleados` (
-  `Id` int(11) NOT NULL,
+-- -------------------------------------------------------------------------
+-- 2. Tabla: empleado (Relación 1:1 opcional con usuario)
+-- -------------------------------------------------------------------------
+CREATE TABLE `empleado` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(100) NOT NULL,
   `Apellido` varchar(100) NOT NULL,
   `Dni` varchar(20) DEFAULT NULL,
   `Telefono` varchar(20) DEFAULT NULL,
   `usuario_id` int(11) DEFAULT NULL,
-  `created_at` datetime DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `created_at` datetime(6) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_empleado_Dni` (`Dni`),
+  UNIQUE KEY `IX_empleado_usuario_id` (`usuario_id`),
+  CONSTRAINT `FK_empleado_usuario_usuario_id` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `empleados`
---
+-- -------------------------------------------------------------------------
+-- 3. Tabla: cliente
+-- -------------------------------------------------------------------------
+CREATE TABLE `cliente` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
+  `Nombre` varchar(100) NOT NULL,
+  `Apellido` varchar(100) NOT NULL,
+  `Dni` varchar(20) NOT NULL,
+  `Telefono` varchar(20) DEFAULT NULL,
+  `Email` varchar(255) DEFAULT NULL,
+  `Created_at` datetime(6) DEFAULT NULL,
+  `Updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_cliente_Dni` (`Dni`),
+  KEY `IX_cliente_Email` (`Email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `empleados` (`Id`, `Nombre`, `Apellido`, `Dni`, `Telefono`, `usuario_id`, `created_at`, `updated_at`) VALUES
-(1, 'Admin', 'Taller', '11111111', '351-000000', 1, '2025-11-05 22:58:39', '2025-11-05 22:58:39'),
-(2, 'Juan', 'Pérez', '30123456', '351-1234567', 2, '2025-11-05 22:58:39', '2025-11-05 22:58:39'),
-(3, 'Martin Nahuel', 'Becerra', '47266622', '02664304069', 3, '2025-12-11 14:57:56', '2025-12-11 15:32:23'),
-(6, 'Santiago Agustin', 'Becerra', '46072720', '026641697443', NULL, '2025-12-11 15:58:26', '2025-12-11 15:58:26'),
-(7, 'Maria Carolina', 'Becerra', '38731849', '02664334455', NULL, '2025-12-11 15:58:55', '2025-12-11 15:58:55'),
-(8, 'Ariel Ramon', 'Becerra', '23448180', '02664334760', 5, '2025-12-11 15:59:19', '2025-12-11 19:31:09');
+-- -------------------------------------------------------------------------
+-- 4. Tabla: vehiculo (Relación 1:N con cliente)
+-- -------------------------------------------------------------------------
+CREATE TABLE `vehiculo` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `patente` varchar(10) NOT NULL,
+  `marca` varchar(50) NOT NULL,
+  `modelo` varchar(50) NOT NULL,
+  `anio` int(11) NOT NULL,
+  `tipo` int(11) NOT NULL,
+  `observaciones` longtext DEFAULT NULL,
+  `cliente_id` int(11) NOT NULL,
+  `created_at` datetime(6) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `IX_vehiculo_patente` (`patente`),
+  KEY `IX_vehiculo_cliente_id` (`cliente_id`),
+  CONSTRAINT `FK_vehiculo_cliente_cliente_id` FOREIGN KEY (`cliente_id`) REFERENCES `cliente` (`Id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `herramientas`
---
-
-CREATE TABLE `herramientas` (
-  `Id` int(11) NOT NULL,
+-- -------------------------------------------------------------------------
+-- 5. Tabla: herramienta
+-- -------------------------------------------------------------------------
+CREATE TABLE `herramienta` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
   `Codigo` varchar(50) NOT NULL,
   `Nombre` varchar(100) NOT NULL,
   `Estado` int(11) NOT NULL,
   `Ubicacion` varchar(100) DEFAULT NULL,
-  `Created_at` datetime DEFAULT current_timestamp(),
-  `Updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `Created_at` datetime(6) DEFAULT NULL,
+  `Updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_herramienta_Codigo` (`Codigo`),
+  KEY `IX_herramienta_Estado` (`Estado`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `herramientas`
---
-
-INSERT INTO `herramientas` (`Id`, `Codigo`, `Nombre`, `Estado`, `Ubicacion`, `Created_at`, `Updated_at`) VALUES
-(1, 'H001', 'Llave inglesa 10mm', 0, 'Estante A1', '2025-12-04 16:07:56', '2025-12-13 21:36:34'),
-(2, 'H002', 'Extractor de bujías', 1, 'Cajón B2', '2025-11-05 22:58:39', '2025-12-13 21:36:33');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `imagenherramientas`
---
-
-CREATE TABLE `imagenherramientas` (
-  `Id` int(11) NOT NULL,
+-- -------------------------------------------------------------------------
+-- 6. Tabla: ImagenHerramienta (Relación 1:N con herramienta - Subida de archivos)
+-- -------------------------------------------------------------------------
+CREATE TABLE `ImagenHerramienta` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
   `HerramientaId` int(11) NOT NULL,
-  `Url` varchar(500) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `imagenherramientas`
---
-
-INSERT INTO `imagenherramientas` (`Id`, `HerramientaId`, `Url`) VALUES
-(1, 1, '/uploads/herramientas/62854a68-0958-419e-8771-532263c41fe4.webp'),
-(2, 1, '/uploads/herramientas/933fff84-b8da-45ce-a7f0-4abe0ba617aa.jpeg');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ordenes_trabajo`
---
-
-CREATE TABLE `ordenes_trabajo` (
-  `id` int(11) NOT NULL,
-  `descripcion_falla` text NOT NULL,
-  `fecha_ingreso` datetime NOT NULL DEFAULT current_timestamp(),
-  `fecha_estimada_entrega` datetime DEFAULT NULL,
-  `estado` int(11) NOT NULL DEFAULT 0,
-  `horas_estimadas` decimal(5,2) DEFAULT NULL,
-  `vehiculo_id` int(11) NOT NULL,
-  `empleado_id` int(11) NOT NULL,
-  `created_at` datetime DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `Url` longtext NOT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_ImagenHerramienta_HerramientaId` (`HerramientaId`),
+  CONSTRAINT `FK_ImagenHerramienta_herramienta_HerramientaId` FOREIGN KEY (`HerramientaId`) REFERENCES `herramienta` (`Id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `ordenes_trabajo`
---
-
-INSERT INTO `ordenes_trabajo` (`id`, `descripcion_falla`, `fecha_ingreso`, `fecha_estimada_entrega`, `estado`, `horas_estimadas`, `vehiculo_id`, `empleado_id`, `created_at`, `updated_at`) VALUES
-(1, 'Cambio de aceite y filtro', '2025-11-05 22:58:39', '2025-11-10 12:00:00', 0, 2.50, 1, 2, '2025-11-05 22:58:39', '2025-12-10 10:44:27'),
-(2, 'Le gotea aceite', '2025-12-10 00:00:00', '2025-12-12 00:00:00', 1, 12.00, 3, 2, '2025-12-10 17:27:14', '2025-12-11 15:40:19'),
-(3, 'Servicio completo Octubre', '2025-10-15 10:00:00', '2025-10-16 10:00:00', 3, 2.00, 1, 2, '2025-12-16 12:19:57', '2025-12-16 12:19:57'),
-(4, 'Cambio distribución Noviembre', '2025-11-20 09:00:00', '2025-11-22 18:00:00', 3, 5.00, 2, 2, '2025-12-16 12:19:57', '2025-12-16 12:19:57'),
-(5, 'Frenos y Aceite Diciembre', '2025-12-14 14:00:00', '2025-12-14 18:00:00', 3, 3.50, 1, 2, '2025-12-16 12:19:57', '2025-12-16 12:19:57');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ot_herramientas`
---
-
-CREATE TABLE `ot_herramientas` (
-  `id` int(11) NOT NULL,
-  `ot_id` int(11) NOT NULL,
-  `herramienta_id` int(11) NOT NULL,
-  `empleado_id` int(11) NOT NULL,
-  `fecha_prestamo` datetime NOT NULL,
-  `fecha_devolucion` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `ot_herramientas`
---
-
-INSERT INTO `ot_herramientas` (`id`, `ot_id`, `herramienta_id`, `empleado_id`, `fecha_prestamo`, `fecha_devolucion`) VALUES
-(1, 2, 1, 2, '2025-12-13 21:32:50', '2025-12-13 21:36:34'),
-(2, 2, 2, 2, '2025-12-13 21:33:12', '2025-12-13 21:36:33');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `ot_repuestos`
---
-
-CREATE TABLE `ot_repuestos` (
-  `id` int(11) NOT NULL,
-  `ot_id` int(11) NOT NULL,
-  `repuesto_id` int(11) NOT NULL,
-  `empleado_id` int(11) NOT NULL,
-  `cantidad_usada` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `ot_repuestos`
---
-
-INSERT INTO `ot_repuestos` (`id`, `ot_id`, `repuesto_id`, `empleado_id`, `cantidad_usada`) VALUES
-(1, 2, 1, 2, 1),
-(2, 3, 1, 2, 1),
-(3, 4, 2, 2, 2),
-(4, 5, 1, 2, 1);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `pedidos_repuestos`
---
-
-CREATE TABLE `pedidos_repuestos` (
-  `Id` int(11) NOT NULL,
-  `Fecha` datetime NOT NULL DEFAULT current_timestamp(),
-  `Estado` int(11) NOT NULL DEFAULT 0,
-  `Proveedor_id` int(11) NOT NULL,
-  `Empleado_id` int(11) NOT NULL,
-  `Created_at` datetime DEFAULT current_timestamp(),
-  `Updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `fecha_pedido` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `pedidos_repuestos`
---
-
-INSERT INTO `pedidos_repuestos` (`Id`, `Fecha`, `Estado`, `Proveedor_id`, `Empleado_id`, `Created_at`, `Updated_at`, `fecha_pedido`) VALUES
-(1, '2025-11-04 10:00:00', 2, 1, 2, '2025-11-05 22:58:39', '2025-12-10 11:45:40', '2025-12-07 22:01:01'),
-(2, '2025-12-10 11:41:29', 2, 1, 1, '2025-12-10 11:41:29', '2025-12-11 19:00:01', '2025-12-10 00:00:00'),
-(3, '2025-12-10 11:44:38', 0, 1, 1, '2025-12-10 11:44:38', '2025-12-10 17:26:31', '2025-12-10 00:00:00'),
-(4, '2025-12-10 13:46:17', 2, 1, 1, '2025-12-10 13:46:17', '2025-12-11 18:59:22', '2025-12-10 00:00:00'),
-(5, '2025-12-10 16:41:43', 2, 1, 1, '2025-12-10 16:41:43', '2025-12-11 18:59:14', '2025-12-10 00:00:00'),
-(6, '2025-12-11 16:38:59', 1, 1, 3, '2025-12-11 16:38:58', '2025-12-11 18:59:35', '2025-12-11 00:00:00'),
-(7, '2025-12-11 18:06:18', 2, 1, 2, '2025-12-11 18:06:18', '2025-12-11 18:59:06', '2025-12-11 00:00:00'),
-(8, '2025-12-11 20:27:42', 0, 1, 3, '2025-12-11 20:27:42', '2025-12-11 20:27:42', '2025-12-11 00:00:00'),
-(9, '2025-12-16 11:29:54', 0, 1, 2, '2025-12-16 11:29:54', '2025-12-16 11:29:54', '2025-12-16 00:00:00'),
-(10, '2025-12-16 11:32:07', 0, 1, 2, '2025-12-16 11:32:07', '2025-12-16 11:32:07', '2025-12-16 00:00:00'),
-(11, '2025-12-16 11:34:20', 0, 1, 2, '2025-12-16 11:34:20', '2025-12-16 11:34:20', '2025-12-16 00:00:00');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `pedido_repuestos`
---
-
-CREATE TABLE `pedido_repuestos` (
-  `pedido_id` int(11) NOT NULL,
-  `repuesto_id` int(11) NOT NULL,
-  `cantidad_solicitada` int(11) NOT NULL CHECK (`cantidad_solicitada` > 0),
-  `cantidad_recibida` int(11) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `pedido_repuestos`
---
-
-INSERT INTO `pedido_repuestos` (`pedido_id`, `repuesto_id`, `cantidad_solicitada`, `cantidad_recibida`) VALUES
-(1, 2, 5, 0),
-(3, 1, 2, 0),
-(3, 3, 2, 0),
-(6, 3, 2, 0),
-(8, 1, 2, 0),
-(8, 2, 2, 0),
-(8, 3, 2, 0),
-(11, 3, 2, 0);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `proveedores`
---
-
-CREATE TABLE `proveedores` (
-  `Id` int(11) NOT NULL,
+-- -------------------------------------------------------------------------
+-- 7. Tabla: proveedor (ABM con Vue.js + Axios)
+-- -------------------------------------------------------------------------
+CREATE TABLE `proveedor` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
   `Nombre` varchar(100) NOT NULL,
   `Contacto` varchar(100) DEFAULT NULL,
   `Telefono` varchar(20) DEFAULT NULL,
-  `Condiciones_compra` text DEFAULT NULL,
-  `Created_at` datetime DEFAULT current_timestamp(),
-  `Updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `Condiciones_compra` longtext DEFAULT NULL,
+  `Created_at` datetime(6) DEFAULT NULL,
+  `Updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  UNIQUE KEY `IX_proveedor_Nombre` (`Nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `proveedores`
---
-
-INSERT INTO `proveedores` (`Id`, `Nombre`, `Contacto`, `Telefono`, `Condiciones_compra`, `Created_at`, `Updated_at`) VALUES
-(1, 'AutoParts SRL', 'ventas@autoparts.com', '351-4444444', 'Pago a 30 días', '2025-11-05 22:58:39', '2025-11-05 22:58:39'),
-(2, 'Arcor SRL', 'arcorsrl@gmail.com', '3549-304069', 'Pago con cheque menor o igual a 30 Días', '2025-12-10 14:02:36', '2025-12-10 14:02:36');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `repuestos`
---
-
-CREATE TABLE `repuestos` (
-  `id` int(11) NOT NULL,
+-- -------------------------------------------------------------------------
+-- 8. Tabla: repuesto (Relación 1:N con proveedor)
+-- -------------------------------------------------------------------------
+CREATE TABLE `repuesto` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `codigo` varchar(50) NOT NULL,
   `descripcion` varchar(200) NOT NULL,
-  `cantidad_stock` int(11) NOT NULL DEFAULT 0 CHECK (`cantidad_stock` >= 0),
-  `precio_unitario` decimal(10,2) NOT NULL CHECK (`precio_unitario` > 0),
-  `stock_minimo` int(11) NOT NULL DEFAULT 0,
+  `precio_unitario` decimal(10,2) NOT NULL,
+  `cantidad_stock` int(11) NOT NULL,
+  `stock_minimo` int(11) NOT NULL,
   `proveedor_id` int(11) DEFAULT NULL,
-  `created_at` datetime DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `created_at` datetime(6) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `IX_repuesto_proveedor_id` (`proveedor_id`),
+  CONSTRAINT `FK_repuesto_proveedor_proveedor_id` FOREIGN KEY (`proveedor_id`) REFERENCES `proveedor` (`Id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `repuestos`
---
-
-INSERT INTO `repuestos` (`id`, `codigo`, `descripcion`, `cantidad_stock`, `precio_unitario`, `stock_minimo`, `proveedor_id`, `created_at`, `updated_at`) VALUES
-(1, 'R001', 'Filtro de aceite Toyota', 13, 15000.00, 5, 1, '2025-11-05 22:58:39', '2025-12-16 12:19:57'),
-(2, 'R002', 'Pastillas de freno Fiat', 7, 45000.00, 3, 1, '2025-11-05 22:58:39', '2025-12-16 12:19:57'),
-(3, 'H003', 'Balizas Ford ', 6, 15.00, 4, 2, NULL, NULL);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `usuarios`
---
-
-CREATE TABLE `usuarios` (
-  `id` int(11) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `password_hash` varchar(255) NOT NULL,
-  `rol` enum('Administrador','Empleado') NOT NULL DEFAULT 'Empleado',
-  `avatar_path` varchar(500) DEFAULT '/uploads/avatars/default.jpg',
-  `created_at` datetime DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+-- -------------------------------------------------------------------------
+-- 9. Tabla: ordenes_trabajo (Relación 1:N con vehiculo y empleado)
+-- -------------------------------------------------------------------------
+CREATE TABLE `ordenes_trabajo` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
+  `descripcion_falla` longtext NOT NULL,
+  `fecha_ingreso` datetime(6) NOT NULL,
+  `fecha_estimada_entrega` datetime(6) DEFAULT NULL,
+  `Estado` int(11) NOT NULL,
+  `horas_estimadas` decimal(5,2) DEFAULT NULL,
+  `vehiculo_id` int(11) NOT NULL,
+  `empleado_id` int(11) NOT NULL,
+  `created_at` datetime(6) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_ordenes_trabajo_vehiculo_id` (`vehiculo_id`),
+  KEY `IX_ordenes_trabajo_empleado_id` (`empleado_id`),
+  CONSTRAINT `FK_ordenes_trabajo_vehiculo_vehiculo_id` FOREIGN KEY (`vehiculo_id`) REFERENCES `vehiculo` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ordenes_trabajo_empleado_empleado_id` FOREIGN KEY (`empleado_id`) REFERENCES `empleado` (`Id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `usuarios`
---
-
-INSERT INTO `usuarios` (`id`, `email`, `password_hash`, `rol`, `avatar_path`, `created_at`, `updated_at`) VALUES
-(1, 'admin@taller.local', 'AQAAAAIAAYagAAAAEDSnXVDl9Vqy+GQON2Jw7Qpuive1C1Kf+uClaw5LtFWkA6oRfaZ3CQxGZJECcKoKjA==', 'Administrador', '/uploads/avatars/9db6db2a-51bf-47a3-a8fc-d08837f6dec4.jpg', '2025-12-10 10:38:41', '2025-12-10 16:25:25'),
-(2, 'empleado@taller.local', 'AQAAAAIAAYagAAAAEJnbdPIVJ2sZrK8EtO5RpIthyk7Ci+RmQ01conSWInbHjlEX4htKpUTJMaEL2+Mtkg==', 'Empleado', '/uploads/avatars/8b0a0b7b-9994-4e24-a8e6-e8a501b1c1ec.jpg', '2025-12-10 16:25:01', '2025-12-10 16:30:05'),
-(3, 'martinbecerrasl7@gmail.com', 'AQAAAAIAAYagAAAAEJYGSeKzEofy3hQ8eGcVPJHFnFobgFXeA8ALiNb2MDCdEtLC8X9ATSVpbn7Tsed/eg==', 'Administrador', '/uploads/avatars/35cca01c-f537-4bfd-af99-23059dfae55f.jpg', '2025-12-11 15:13:11', '2025-12-11 15:33:04'),
-(5, 'asd', 'AQAAAAIAAYagAAAAEImsgxEyW9NO4WzSJ+4xZMZ0xONKGwr8kiDAHzjrrTew7JmolyLCrMI+Uo6nYkWHfw==', 'Empleado', '/uploads/avatars/default.jpg', '2025-12-11 19:31:09', '2025-12-11 19:31:09');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `vehiculos`
---
-
-CREATE TABLE `vehiculos` (
-  `id` int(11) NOT NULL,
-  `patente` varchar(10) NOT NULL,
-  `marca` varchar(50) NOT NULL,
-  `modelo` varchar(50) NOT NULL,
-  `anio` year(4) NOT NULL CHECK (`anio` >= 1900),
-  `tipo` int(11) NOT NULL,
-  `observaciones` text DEFAULT NULL,
-  `cliente_id` int(11) NOT NULL,
-  `created_at` datetime DEFAULT current_timestamp(),
-  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+-- -------------------------------------------------------------------------
+-- 10. Tabla: pedidos_repuestos (Relación 1:N con proveedor y empleado)
+-- -------------------------------------------------------------------------
+CREATE TABLE `pedidos_repuestos` (
+  `Id` int(11) NOT NULL AUTO_INCREMENT,
+  `fecha_pedido` datetime(6) NOT NULL,
+  `Estado` int(11) NOT NULL,
+  `proveedor_id` int(11) NOT NULL,
+  `empleado_id` int(11) NOT NULL,
+  `Created_at` datetime(6) DEFAULT NULL,
+  `Updated_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`Id`),
+  KEY `IX_pedidos_repuestos_Estado` (`Estado`),
+  KEY `IX_pedidos_repuestos_proveedor_id` (`proveedor_id`),
+  KEY `IX_pedidos_repuestos_empleado_id` (`empleado_id`),
+  CONSTRAINT `FK_pedidos_repuestos_proveedor_proveedor_id` FOREIGN KEY (`proveedor_id`) REFERENCES `proveedor` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_pedidos_repuestos_empleado_empleado_id` FOREIGN KEY (`empleado_id`) REFERENCES `empleado` (`Id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Volcado de datos para la tabla `vehiculos`
---
+-- -------------------------------------------------------------------------
+-- 11. Tabla: pedido_repuestos (Relación N:N entre pedido y repuesto - Clave compuesta)
+-- -------------------------------------------------------------------------
+CREATE TABLE `pedido_repuestos` (
+  `pedido_id` int(11) NOT NULL,
+  `repuesto_id` int(11) NOT NULL,
+  `cantidad_solicitada` int(11) NOT NULL,
+  `cantidad_recibida` int(11) NOT NULL,
+  PRIMARY KEY (`pedido_id`, `repuesto_id`),
+  KEY `IX_pedido_repuestos_repuesto_id` (`repuesto_id`),
+  CONSTRAINT `FK_pedido_repuestos_pedidos_repuestos_pedido_id` FOREIGN KEY (`pedido_id`) REFERENCES `pedidos_repuestos` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_pedido_repuestos_repuesto_repuesto_id` FOREIGN KEY (`repuesto_id`) REFERENCES `repuesto` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `vehiculos` (`id`, `patente`, `marca`, `modelo`, `anio`, `tipo`, `observaciones`, `cliente_id`, `created_at`, `updated_at`) VALUES
-(1, 'ABC123', 'Toyota', 'Corolla', '2020', 0, 'Cambio de aceite', 1, '2025-11-05 22:58:39', '2025-12-07 13:27:25'),
-(2, 'DEF456', 'Fiat', 'Cronos', '2022', 0, 'Frenos delanteros', 2, '2025-11-05 22:58:39', '2025-12-07 13:27:25'),
-(3, 'AA411LL', 'Chevrolet', 'Onix LTZ', '2016', 0, 'Ninguna', 3, '2025-12-10 14:08:08', '2025-12-11 19:29:45');
+-- -------------------------------------------------------------------------
+-- 12. Tabla: ot_repuestos (Repuestos consumidos por Orden de Trabajo)
+-- -------------------------------------------------------------------------
+CREATE TABLE `ot_repuestos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `ot_id` int(11) NOT NULL,
+  `repuesto_id` int(11) NOT NULL,
+  `empleado_id` int(11) NOT NULL,
+  `cantidad_usada` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `IX_ot_repuestos_ot_id_repuesto_id` (`ot_id`, `repuesto_id`),
+  KEY `IX_ot_repuestos_repuesto_id` (`repuesto_id`),
+  KEY `IX_ot_repuestos_empleado_id` (`empleado_id`),
+  CONSTRAINT `FK_ot_repuestos_ordenes_trabajo_ot_id` FOREIGN KEY (`ot_id`) REFERENCES `ordenes_trabajo` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ot_repuestos_repuesto_repuesto_id` FOREIGN KEY (`repuesto_id`) REFERENCES `repuesto` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ot_repuestos_empleado_empleado_id` FOREIGN KEY (`empleado_id`) REFERENCES `empleado` (`Id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
+-- -------------------------------------------------------------------------
+-- 13. Tabla: ot_herramientas (Préstamos de herramientas por Orden de Trabajo)
+-- -------------------------------------------------------------------------
+CREATE TABLE `ot_herramientas` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `ot_id` int(11) NOT NULL,
+  `herramienta_id` int(11) NOT NULL,
+  `empleado_id` int(11) NOT NULL,
+  `fecha_prestamo` datetime(6) NOT NULL,
+  `fecha_devolucion` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `IX_ot_herramientas_ot_id` (`ot_id`),
+  KEY `IX_ot_herramientas_herramienta_id` (`herramienta_id`),
+  KEY `IX_ot_herramientas_empleado_id` (`empleado_id`),
+  CONSTRAINT `FK_ot_herramientas_ordenes_trabajo_ot_id` FOREIGN KEY (`ot_id`) REFERENCES `ordenes_trabajo` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ot_herramientas_herramienta_herramienta_id` FOREIGN KEY (`herramienta_id`) REFERENCES `herramienta` (`Id`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ot_herramientas_empleado_empleado_id` FOREIGN KEY (`empleado_id`) REFERENCES `empleado` (`Id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Estructura de tabla para la tabla `__efmigrationshistory`
---
+-- =========================================================================
+-- DATOS SEMILLA (SEED DATA) PARA DEMOSTRACIÓN Y DEFENSA
+-- Nota: Los usuarios admin@taller.com (Admin123!) y empleado@taller.com (Mec123!)
+-- se crean/verifican automáticamente al iniciar la app en Program.cs con
+-- PasswordHasher<Usuario> y se vinculan a los empleados 1 y 2.
+-- =========================================================================
 
-CREATE TABLE `__efmigrationshistory` (
-  `MigrationId` varchar(150) NOT NULL,
-  `ProductVersion` varchar(32) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `empleado` (`Id`, `Nombre`, `Apellido`, `Dni`, `Telefono`, `usuario_id`, `created_at`, `updated_at`) VALUES
+(1, 'Admin', 'Taller', '11111111', '2664-000001', NULL, NOW(), NOW()),
+(2, 'Juan', 'Pérez', '30123456', '2664-123456', NULL, NOW(), NOW()),
+(3, 'Martín', 'Becerra', '47266622', '2664-304069', NULL, NOW(), NOW());
 
---
--- Índices para tablas volcadas
---
+INSERT INTO `cliente` (`Id`, `Nombre`, `Apellido`, `Dni`, `Telefono`, `Email`, `Created_at`, `Updated_at`) VALUES
+(1, 'Carlos', 'López', '12345678', '2664-111111', 'carlos@cliente.com', NOW(), NOW()),
+(2, 'Ana', 'Gómez', '22334455', '2664-222222', 'ana@cliente.com', NOW(), NOW()),
+(3, 'Lucía', 'Fernández', '35667788', '2664-333333', 'lucia@cliente.com', NOW(), NOW());
 
---
--- Indices de la tabla `clientes`
---
-ALTER TABLE `clientes`
-  ADD PRIMARY KEY (`Id`),
-  ADD UNIQUE KEY `IX_Clientes_Dni` (`Dni`);
+INSERT INTO `vehiculo` (`id`, `patente`, `marca`, `modelo`, `anio`, `tipo`, `observaciones`, `cliente_id`, `created_at`, `updated_at`) VALUES
+(1, 'ABC123', 'Toyota', 'Corolla', 2020, 0, 'Service cada 10.000 km', 1, NOW(), NOW()),
+(2, 'DEF456', 'Fiat', 'Cronos', 2022, 0, 'Ruido en frenos delanteros', 2, NOW(), NOW()),
+(3, 'AA411LL', 'Chevrolet', 'Onix LTZ', 2018, 0, 'Sin observaciones previas', 3, NOW(), NOW()),
+(4, 'AE902KM', 'Ford', 'Ranger', 2021, 1, 'Uso en ruta', 1, NOW(), NOW());
 
---
--- Indices de la tabla `empleados`
---
-ALTER TABLE `empleados`
-  ADD PRIMARY KEY (`Id`),
-  ADD UNIQUE KEY `usuario_id` (`usuario_id`),
-  ADD UNIQUE KEY `dni` (`Dni`);
+INSERT INTO `proveedor` (`Id`, `Nombre`, `Contacto`, `Telefono`, `Condiciones_compra`, `Created_at`, `Updated_at`) VALUES
+(1, 'AutoParts SRL', 'ventas@autoparts.com', '2664-444444', 'Pago a 30 días', NOW(), NOW()),
+(2, 'Repuestos San Luis', 'pedidos@repuestossl.com', '2664-555555', 'Contado 10% descuento', NOW(), NOW()),
+(3, 'Frenos del Centro', 'contacto@frenoscentro.com', '2664-666666', 'Cheque a 30 días', NOW(), NOW());
 
---
--- Indices de la tabla `herramientas`
---
-ALTER TABLE `herramientas`
-  ADD PRIMARY KEY (`Id`),
-  ADD UNIQUE KEY `codigo` (`Codigo`),
-  ADD KEY `idx_herramientas_estado` (`Estado`);
+INSERT INTO `repuesto` (`id`, `codigo`, `descripcion`, `precio_unitario`, `cantidad_stock`, `stock_minimo`, `proveedor_id`, `created_at`, `updated_at`) VALUES
+(1, 'R001', 'Filtro de aceite Toyota', 15000.00, 14, 5, 1, NOW(), NOW()),
+(2, 'R002', 'Pastillas de freno Fiat Cronos', 45000.00, 8, 3, 3, NOW(), NOW()),
+(3, 'R003', 'Bujía NGK Iridium', 18500.00, 2, 6, 2, NOW(), NOW()),
+(4, 'R004', 'Correa de distribución Chevrolet', 62000.00, 3, 5, 1, NOW(), NOW()),
+(5, 'R005', 'Aceite Sintético 5W30 x 4L', 54000.00, 12, 4, 2, NOW(), NOW());
 
---
--- Indices de la tabla `imagenherramientas`
---
-ALTER TABLE `imagenherramientas`
-  ADD PRIMARY KEY (`Id`),
-  ADD KEY `FK_ImagenHerramientas_Herramientas` (`HerramientaId`);
+INSERT INTO `herramienta` (`Id`, `Codigo`, `Nombre`, `Estado`, `Ubicacion`, `Created_at`, `Updated_at`) VALUES
+(1, 'H001', 'Llave dinamométrica 1/2', 0, 'Estante A1', NOW(), NOW()),
+(2, 'H002', 'Extractor de bujías', 1, 'Cajón B2', NOW(), NOW()),
+(3, 'H003', 'Scanner OBD2 Bluetooth', 0, 'Armario Diagnóstico', NOW(), NOW()),
+(4, 'H004', 'Gato hidráulico 3 toneladas', 0, 'Sector Elevadores', NOW(), NOW());
 
---
--- Indices de la tabla `ordenes_trabajo`
---
-ALTER TABLE `ordenes_trabajo`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `vehiculo_id` (`vehiculo_id`),
-  ADD KEY `empleado_id` (`empleado_id`),
-  ADD KEY `idx_ot_estado_fecha` (`estado`,`fecha_ingreso`);
+INSERT INTO `ordenes_trabajo` (`Id`, `descripcion_falla`, `fecha_ingreso`, `fecha_estimada_entrega`, `Estado`, `horas_estimadas`, `vehiculo_id`, `empleado_id`, `created_at`, `updated_at`) VALUES
+(1, 'Service completo: cambio de aceite y filtro', DATE_SUB(NOW(), INTERVAL 15 DAY), DATE_SUB(NOW(), INTERVAL 14 DAY), 3, 2.50, 1, 2, NOW(), NOW()),
+(2, 'Cambio de pastillas de freno delanteras y purgado', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_ADD(NOW(), INTERVAL 1 DAY), 1, 3.00, 2, 2, NOW(), NOW()),
+(3, 'Control de pérdida de refrigerante y escaneo', NOW(), DATE_ADD(NOW(), INTERVAL 3 DAY), 0, 2.00, 3, 3, NOW(), NOW());
 
---
--- Indices de la tabla `ot_herramientas`
---
-ALTER TABLE `ot_herramientas`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_ot_id` (`ot_id`),
-  ADD KEY `idx_herramienta_id` (`herramienta_id`),
-  ADD KEY `idx_empleado_id` (`empleado_id`);
+INSERT INTO `ot_repuestos` (`id`, `ot_id`, `repuesto_id`, `empleado_id`, `cantidad_usada`) VALUES
+(1, 1, 1, 2, 1),
+(2, 1, 5, 2, 1),
+(3, 2, 2, 2, 1);
 
---
--- Indices de la tabla `ot_repuestos`
---
-ALTER TABLE `ot_repuestos`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_ot_repuesto` (`ot_id`,`repuesto_id`),
-  ADD KEY `fk_otrep_repuesto` (`repuesto_id`),
-  ADD KEY `fk_otrep_empleado` (`empleado_id`);
+INSERT INTO `ot_herramientas` (`id`, `ot_id`, `herramienta_id`, `empleado_id`, `fecha_prestamo`, `fecha_devolucion`) VALUES
+(1, 2, 2, 2, DATE_SUB(NOW(), INTERVAL 1 DAY), NULL);
 
---
--- Indices de la tabla `pedidos_repuestos`
---
-ALTER TABLE `pedidos_repuestos`
-  ADD PRIMARY KEY (`Id`),
-  ADD KEY `proveedor_id` (`Proveedor_id`),
-  ADD KEY `empleado_id` (`Empleado_id`),
-  ADD KEY `idx_pedidos_estado` (`Estado`,`Proveedor_id`);
+INSERT INTO `pedidos_repuestos` (`Id`, `fecha_pedido`, `Estado`, `proveedor_id`, `empleado_id`, `Created_at`, `Updated_at`) VALUES
+(1, DATE_SUB(NOW(), INTERVAL 5 DAY), 1, 1, 1, NOW(), NOW()),
+(2, NOW(), 0, 2, 2, NOW(), NOW());
 
---
--- Indices de la tabla `pedido_repuestos`
---
-ALTER TABLE `pedido_repuestos`
-  ADD PRIMARY KEY (`pedido_id`,`repuesto_id`),
-  ADD KEY `repuesto_id` (`repuesto_id`);
-
---
--- Indices de la tabla `proveedores`
---
-ALTER TABLE `proveedores`
-  ADD PRIMARY KEY (`Id`);
-
---
--- Indices de la tabla `repuestos`
---
-ALTER TABLE `repuestos`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `codigo` (`codigo`),
-  ADD KEY `proveedor_id` (`proveedor_id`),
-  ADD KEY `idx_repuestos_stock` (`cantidad_stock`,`codigo`);
-
---
--- Indices de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- Indices de la tabla `vehiculos`
---
-ALTER TABLE `vehiculos`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `patente` (`patente`),
-  ADD KEY `cliente_id` (`cliente_id`),
-  ADD KEY `idx_vehiculos_patente` (`patente`);
-
---
--- Indices de la tabla `__efmigrationshistory`
---
-ALTER TABLE `__efmigrationshistory`
-  ADD PRIMARY KEY (`MigrationId`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
---
-
---
--- AUTO_INCREMENT de la tabla `clientes`
---
-ALTER TABLE `clientes`
-  MODIFY `Id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT de la tabla `empleados`
---
-ALTER TABLE `empleados`
-  MODIFY `Id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
-
---
--- AUTO_INCREMENT de la tabla `herramientas`
---
-ALTER TABLE `herramientas`
-  MODIFY `Id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT de la tabla `imagenherramientas`
---
-ALTER TABLE `imagenherramientas`
-  MODIFY `Id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT de la tabla `ordenes_trabajo`
---
-ALTER TABLE `ordenes_trabajo`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT de la tabla `ot_herramientas`
---
-ALTER TABLE `ot_herramientas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT de la tabla `ot_repuestos`
---
-ALTER TABLE `ot_repuestos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT de la tabla `pedidos_repuestos`
---
-ALTER TABLE `pedidos_repuestos`
-  MODIFY `Id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
-
---
--- AUTO_INCREMENT de la tabla `proveedores`
---
-ALTER TABLE `proveedores`
-  MODIFY `Id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT de la tabla `repuestos`
---
-ALTER TABLE `repuestos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT de la tabla `vehiculos`
---
-ALTER TABLE `vehiculos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- Restricciones para tablas volcadas
---
-
---
--- Filtros para la tabla `imagenherramientas`
---
-ALTER TABLE `imagenherramientas`
-  ADD CONSTRAINT `FK_ImagenHerramientas_Herramientas` FOREIGN KEY (`HerramientaId`) REFERENCES `herramientas` (`Id`) ON DELETE CASCADE;
-
---
--- Filtros para la tabla `ordenes_trabajo`
---
-ALTER TABLE `ordenes_trabajo`
-  ADD CONSTRAINT `ordenes_trabajo_ibfk_1` FOREIGN KEY (`vehiculo_id`) REFERENCES `vehiculos` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `ordenes_trabajo_ibfk_2` FOREIGN KEY (`empleado_id`) REFERENCES `empleados` (`Id`);
-
---
--- Filtros para la tabla `ot_herramientas`
---
-ALTER TABLE `ot_herramientas`
-  ADD CONSTRAINT `fk_ot_herramientas_empleado` FOREIGN KEY (`empleado_id`) REFERENCES `empleados` (`Id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ot_herramientas_herramienta` FOREIGN KEY (`herramienta_id`) REFERENCES `herramientas` (`Id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ot_herramientas_ot` FOREIGN KEY (`ot_id`) REFERENCES `ordenes_trabajo` (`id`) ON UPDATE CASCADE;
-
---
--- Filtros para la tabla `ot_repuestos`
---
-ALTER TABLE `ot_repuestos`
-  ADD CONSTRAINT `fk_otrep_empleado` FOREIGN KEY (`empleado_id`) REFERENCES `empleados` (`Id`),
-  ADD CONSTRAINT `fk_otrep_ot` FOREIGN KEY (`ot_id`) REFERENCES `ordenes_trabajo` (`id`),
-  ADD CONSTRAINT `fk_otrep_repuesto` FOREIGN KEY (`repuesto_id`) REFERENCES `repuestos` (`id`);
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO `pedido_repuestos` (`pedido_id`, `repuesto_id`, `cantidad_solicitada`, `cantidad_recibida`) VALUES
+(1, 1, 10, 10),
+(2, 3, 8, 0),
+(2, 4, 4, 0);

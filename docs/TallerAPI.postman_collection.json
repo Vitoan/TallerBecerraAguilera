@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "Taller Mecánico API (JWT)",
+    "description": "Colección de pruebas para la Web API con autenticación JWT del Proyecto Final Taller Mecánico (TallerBecerraAguilera).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7129",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación (JWT)",
+      "item": [
+        {
+          "name": "POST Login (Admin - Guarda Token Automático)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.token);",
+                  "    pm.test('Login exitoso y token guardado', function () {",
+                  "        pm.expect(jsonData.token).to.be.a('string').and.not.empty;",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@taller.com\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "GET Test Público (Sin Token)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "test"]
+            }
+          }
+        },
+        {
+          "name": "GET Verificar Token Seguro (Con Bearer)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/secure",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "secure"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Repuestos API (Protegida con JWT)",
+      "item": [
+        {
+          "name": "GET Stock Completo de Repuestos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "stock"]
+            }
+          }
+        },
+        {
+          "name": "GET Repuestos con Stock Bajo (limite=5)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/stock-bajo?limite=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "stock-bajo"],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Repuesto por ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Nuevo Repuesto",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"R900\",\n  \"descripcion\": \"Filtro de aire Peugeot 208\",\n  \"cantidadStock\": 10,\n  \"stockMinimo\": 3,\n  \"precioUnitario\": 18500,\n  \"proveedorId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar Repuesto por ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/6",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "6"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
