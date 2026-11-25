@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TallerBecerraAguilera.Models;
@@ -193,24 +194,43 @@ namespace TallerBecerraAguilera.Controllers
             return RedirectToAction(nameof(Details), new { id = pedidoId });
         }
 
-        public async Task<IActionResult> GetProveedores(string search)
+        public async Task<IActionResult> GetProveedores(string? search)
         {
-            var proveedor = await _proveedorRepo.GetAllAsync();
-            var filtered = proveedor
-                .Where(p => string.IsNullOrEmpty(search) || p.Nombre.Contains(search, StringComparison.OrdinalIgnoreCase))
-                .Select(p => new { id = p.Id, text = p.Nombre });
+            var query = _proveedorRepo.Query().AsNoTracking();
 
-            return Json(new { results = filtered});
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var s = search.Trim().ToLower();
+                query = query.Where(p => p.Nombre.ToLower().Contains(s));
+            }
+
+            var filtered = await query
+                .OrderBy(p => p.Nombre)
+                .Take(20)
+                .Select(p => new { id = p.Id, text = p.Nombre })
+                .ToListAsync();
+
+            return Json(new { results = filtered });
         }
 
-        public async Task<IActionResult> GetEmpleados(string search)
+        public async Task<IActionResult> GetEmpleados(string? search)
         {
-            var empleado = await _empleadoRepo.GetAllAsync();
-            var filtered = empleado
-                .Where(e => string.IsNullOrEmpty(search) ||
-                            e.Nombre.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                            e.Apellido.Contains(search, StringComparison.OrdinalIgnoreCase))
-                .Select(e => new { id = e.Id, text = $"{e.Nombre} {e.Apellido}" });
+            var query = _empleadoRepo.Query();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var s = search.Trim().ToLower();
+                query = query.Where(e =>
+                    e.Nombre.ToLower().Contains(s) ||
+                    e.Apellido.ToLower().Contains(s));
+            }
+
+            var filtered = await query
+                .OrderBy(e => e.Apellido)
+                .ThenBy(e => e.Nombre)
+                .Take(20)
+                .Select(e => new { id = e.Id, text = e.Nombre + " " + e.Apellido })
+                .ToListAsync();
 
             return Json(new { results = filtered });
         }

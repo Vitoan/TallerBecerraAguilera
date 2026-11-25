@@ -119,10 +119,19 @@ namespace TallerBecerraAguilera.Controllers
 
         
         [HttpGet]
-        public async Task<IActionResult> BuscarProveedores(string term)
+        public async Task<IActionResult> BuscarProveedores(string? term)
         {
-            var proveedor = await _proveedorRepo.Query()
-                .Where(p => p.Nombre.Contains(term))
+            var query = _proveedorRepo.Query().AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                var t = term.Trim().ToLower();
+                query = query.Where(p => p.Nombre.ToLower().Contains(t));
+            }
+
+            var proveedor = await query
+                .OrderBy(p => p.Nombre)
+                .Take(20)
                 .Select(p => new {
                     id = p.Id,
                     text = p.Nombre

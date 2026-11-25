@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TallerBecerraAguilera.Models;
@@ -101,13 +102,23 @@ namespace TallerBecerraAguilera.Controllers
                 .ToList();
         }
 
-        public async Task<IActionResult> GetRepuestos(string term)
+        public async Task<IActionResult> GetRepuestos(string? term)
         {
-            var repuesto = await _repo.GetAllRepuestosAsync();
+            var query = _repuestoRepo.Query().AsNoTracking();
 
-            var filtered = repuesto
-                .Where(r => string.IsNullOrEmpty(term) || r.descripcion.Contains(term, StringComparison.OrdinalIgnoreCase))
-                .Select(r => new { id = r.id, text = r.descripcion });
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                var t = term.Trim().ToLower();
+                query = query.Where(r =>
+                    r.descripcion.ToLower().Contains(t) ||
+                    r.codigo.ToLower().Contains(t));
+            }
+
+            var filtered = await query
+                .OrderBy(r => r.descripcion)
+                .Take(20)
+                .Select(r => new { id = r.id, text = r.descripcion })
+                .ToListAsync();
 
             return Json(new { results = filtered });
         }

@@ -267,22 +267,20 @@ namespace TallerBecerraAguilera.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> BuscarVehiculos(string term)
+        public async Task<IActionResult> BuscarVehiculos(string? term)
         {
-            var vehiculo = await _otRepositorio.GetAllVehiculosAsync();
-            var results = vehiculo
-                .Where(v => v.patente.Contains(term))
+            var vehiculos = await _otRepositorio.BuscarVehiculosAsync(term);
+            var results = vehiculos
                 .Select(v => new { id = v.id, text = $"{v.patente} - {v.Cliente?.Nombre} {v.Cliente?.Apellido}" })
                 .ToList();
             return Json(new { results });
         }
 
         [HttpGet]
-        public async Task<IActionResult> BuscarEmpleados(string term)
+        public async Task<IActionResult> BuscarEmpleados(string? term)
         {
-            var empleado = await _otRepositorio.GetAllEmpleadosAsync();
-            var results = empleado
-                .Where(e => e.Nombre.Contains(term) || e.Apellido.Contains(term))
+            var empleados = await _otRepositorio.BuscarEmpleadosAsync(term);
+            var results = empleados
                 .Select(e => new { id = e.Id, text = $"{e.Nombre} {e.Apellido}" })
                 .ToList();
             return Json(new { results });

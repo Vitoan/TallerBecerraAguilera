@@ -15,6 +15,11 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
+        public IQueryable<Empleado> Query()
+        {
+            return _context.Empleado.AsNoTracking().AsQueryable();
+        }
+
         public async Task<IEnumerable<Empleado>> GetAllAsync()
         {
             return await _context.Empleado

@@ -392,13 +392,22 @@ public class UsuarioController : Controller
 
     [Authorize(Roles = "Administrador")]
     [HttpGet]
-    public async Task<IActionResult> BuscarEmpleados(string term)
+    public async Task<IActionResult> BuscarEmpleados(string? term)
     {
-        var empleado = await _context.Empleado
-            .Where(e => e.Nombre.Contains(term) || e.Apellido.Contains(term))
-            .Where(e => e.UsuarioId == null) // opcional, solo empleado sin usuario asignado
+        var query = _context.Empleado
+            .AsNoTracking()
+            .Where(e => e.UsuarioId == null);
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            var t = term.Trim().ToLower();
+            query = query.Where(e => e.Nombre.ToLower().Contains(t) || e.Apellido.ToLower().Contains(t));
+        }
+
+        var empleado = await query
             .OrderBy(e => e.Nombre)
             .ThenBy(e => e.Apellido)
+            .Take(20)
             .Select(e => new
             {
                 id = e.Id,

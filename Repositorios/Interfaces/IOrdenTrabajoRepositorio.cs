@@ -19,6 +19,8 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task<bool> ExistsAsync(int id);
         Task<IEnumerable<Vehiculo>> GetAllVehiculosAsync();
         Task<IEnumerable<Empleado>> GetAllEmpleadosAsync();
+        Task<List<Vehiculo>> BuscarVehiculosAsync(string? term);
+        Task<List<Empleado>> BuscarEmpleadosAsync(string? term);
         Task<int> GetCountByEstadoAsync(EstadoOrden estado);
         Task<int> GetStockCriticoCountAsync();
         Task<int> GetCountByEmpleadoAndEstadoAsync(int empleadoId, EstadoOrden estado);

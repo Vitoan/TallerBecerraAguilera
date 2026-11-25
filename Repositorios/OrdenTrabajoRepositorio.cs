@@ -122,6 +122,36 @@ namespace TallerBecerraAguilera.Repositorios
             return await _context.Empleado.ToListAsync();
         }
 
+        public async Task<List<Vehiculo>> BuscarVehiculosAsync(string? term)
+        {
+            var query = _context.Vehiculo.AsNoTracking().Include(v => v.Cliente).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                var t = term.Trim().ToLower();
+                query = query.Where(v =>
+                    v.patente.ToLower().Contains(t) ||
+                    (v.Cliente != null && (v.Cliente.Nombre.ToLower().Contains(t) || v.Cliente.Apellido.ToLower().Contains(t))));
+            }
+
+            return await query.OrderBy(v => v.patente).Take(20).ToListAsync();
+        }
+
+        public async Task<List<Empleado>> BuscarEmpleadosAsync(string? term)
+        {
+            var query = _context.Empleado.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                var t = term.Trim().ToLower();
+                query = query.Where(e =>
+                    e.Nombre.ToLower().Contains(t) ||
+                    e.Apellido.ToLower().Contains(t));
+            }
+
+            return await query.OrderBy(e => e.Apellido).ThenBy(e => e.Nombre).Take(20).ToListAsync();
+        }
+
         public async Task<int> GetCountByEstadoAsync(EstadoOrden estado)
         {
             return await _context.OrdenTrabajo.CountAsync(o => o.Estado == estado);

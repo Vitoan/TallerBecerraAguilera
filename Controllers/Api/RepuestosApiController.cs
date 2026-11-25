@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -108,16 +109,17 @@ namespace TallerBecerraAguilera.Controllers.Api
         [HttpGet("stock-bajo")]
         public async Task<IActionResult> StockBajo([FromQuery] int limite = 5)
         {
-            var repuesto = await _repo.GetAllAsync();
-
-            var resultado = repuesto
+            var resultado = await _repo.Query()
+                .AsNoTracking()
                 .Where(r => r.cantidadStock <= limite)
+                .OrderBy(r => r.cantidadStock)
                 .Select(r => new
                 {
                     r.codigo,
                     r.descripcion,
                     Stock = r.cantidadStock
-                });
+                })
+                .ToListAsync();
 
             return Ok(resultado);
         }
