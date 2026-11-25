@@ -11,5 +11,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task GuardarAsync(ImagenHerramienta imagen);
         Task<List<ImagenHerramienta>> ObtenerPorHerramientaAsync(int herramientaId);
         Task EliminarAsync(int id);
+        void BorrarArchivosFisicos(IEnumerable<ImagenHerramienta> imagenes);
     }
 }

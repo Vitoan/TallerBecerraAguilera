@@ -115,17 +115,14 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-    // Llamamos al repositorio que devuelve un tuple (bool, string)
+            // Capturar rutas antes de eliminar la herramienta (evita huérfanos si hay ON DELETE CASCADE)
+            var imagenes = await _imgRepo.ObtenerPorHerramientaAsync(id);
+
             var resultado = await _repo.DeleteAsync(id);
 
-            // Eliminamos imágenes si la herramienta se borró correctamente
             if (resultado.ok)
             {
-                var imagenes = await _imgRepo.ObtenerPorHerramientaAsync(id);
-                foreach (var img in imagenes)
-                {
-                    await _imgRepo.EliminarAsync(img.Id);
-                }
+                _imgRepo.BorrarArchivosFisicos(imagenes);
 
                 TempData["success"] = resultado.mensaje;
                 return RedirectToAction(nameof(Index));

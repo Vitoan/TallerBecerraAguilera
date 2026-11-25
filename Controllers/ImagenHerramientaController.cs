@@ -45,7 +45,15 @@ namespace TallerBecerraAguilera.Controllers
                 return View(modelo);
             }
 
-            await _repo.GuardarAsync(modelo);
+            try
+            {
+                await _repo.GuardarAsync(modelo);
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError("Archivo", ex.Message);
+                return View(modelo);
+            }
 
             return RedirectToAction("Index", new { herramientaId = modelo.HerramientaId });
         }

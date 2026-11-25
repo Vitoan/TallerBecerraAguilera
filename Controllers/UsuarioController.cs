@@ -20,17 +20,20 @@ public class UsuarioController : Controller
     private readonly PasswordHasher<Usuario> _hasher;
     private readonly IConfiguration _config;
     private readonly ApplicationDbContext _context;
+    private readonly IWebHostEnvironment _env;
 
     public UsuarioController(
         IUsuarioRepositorio repo,
         PasswordHasher<Usuario> hasher,
         IConfiguration config,
-        ApplicationDbContext context)
+        ApplicationDbContext context,
+        IWebHostEnvironment env)
     {
         _repo = repo;
         _hasher = hasher;
         _config = config;
         _context = context;
+        _env = env;
     }
 
     [AllowAnonymous]
@@ -337,16 +340,29 @@ public class UsuarioController : Controller
         var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
 
-        string uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
+        string uploadPath = Path.Combine(_env.WebRootPath, "uploads", "avatars");
         Directory.CreateDirectory(uploadPath);
+
+        string? avatarAnterior = user.avatar_path;
 
         if (EliminarAvatar)
         {
             user.avatar_path = "/uploads/avatars/default.jpg";
+            BorrarAvatarAnterior(avatarAnterior);
         }
         else if (Avatar != null)
         {
-            string fileName = $"{Guid.NewGuid()}{Path.GetExtension(Avatar.FileName)}";
+            const long maxBytes = 5 * 1024 * 1024;
+            var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var extension = Path.GetExtension(Avatar.FileName).ToLowerInvariant();
+
+            if (Avatar.Length <= 0 || Avatar.Length > maxBytes || !extensionesPermitidas.Contains(extension))
+            {
+                TempData["Error"] = "Solo se permiten imágenes JPG, PNG o WEBP de hasta 5 MB.";
+                return RedirectToAction("Perfil");
+            }
+
+            string fileName = $"{Guid.NewGuid()}{extension}";
             string filePath = Path.Combine(uploadPath, fileName);
 
             using (var stream = new FileStream(filePath, FileMode.Create))
@@ -355,11 +371,23 @@ public class UsuarioController : Controller
             }
 
             user.avatar_path = $"/uploads/avatars/{fileName}";
+            BorrarAvatarAnterior(avatarAnterior);
         }
 
         await _repo.Actualizar(user);
         TempData["Success"] = "Avatar actualizado correctamente.";
         return RedirectToAction("Perfil");
+    }
+
+    private void BorrarAvatarAnterior(string? avatarPath)
+    {
+        if (string.IsNullOrWhiteSpace(avatarPath) ||
+            avatarPath.EndsWith("default.jpg", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        string rutaAnterior = Path.Combine(_env.WebRootPath, avatarPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+        if (System.IO.File.Exists(rutaAnterior))
+            System.IO.File.Delete(rutaAnterior);
     }
 
     [Authorize(Roles = "Administrador")]
