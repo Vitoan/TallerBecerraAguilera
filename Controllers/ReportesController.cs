@@ -23,13 +23,16 @@ namespace TallerBecerraAguilera.Controllers
             decimal precioHora = 15000m; 
 
             var ordenes = await _context.OrdenTrabajo
+                .AsNoTracking()
                 .Include(o => o.OtRepuesto)
                     .ThenInclude(otr => otr.Repuesto)
                 .Where(o => o.Estado == EstadoOrden.Entregada && o.FechaIngreso >= DateTime.Now.AddMonths(-6))
                 .ToListAsync();
 
             var datosIngresos = ordenes
-                .GroupBy(o => new { o.FechaIngreso.Month, o.FechaIngreso.Year })
+                .GroupBy(o => new { o.FechaIngreso.Year, o.FechaIngreso.Month })
+                .OrderBy(g => g.Key.Year)
+                .ThenBy(g => g.Key.Month)
                 .Select(g => new {
                     Etiqueta = $"{g.Key.Month}/{g.Key.Year}",
                     Total = g.Sum(o => 
@@ -40,10 +43,10 @@ namespace TallerBecerraAguilera.Controllers
                         o.OtRepuesto.Sum(r => r.cantidad_usada * (r.Repuesto?.precioUnitario ?? 0))
                     )
                 })
-                .OrderBy(x => x.Etiqueta)
                 .ToList();
 
             var datosEstados = await _context.OrdenTrabajo
+                .AsNoTracking()
                 .GroupBy(o => o.Estado)
                 .Select(g => new { Estado = g.Key, Cantidad = g.Count() })
                 .ToListAsync();

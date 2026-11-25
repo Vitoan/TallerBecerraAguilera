@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
 
@@ -62,6 +64,13 @@ namespace TallerBecerraAguilera.Controllers
         public IActionResult Restringido()
         {
             return View();
+        }
+
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }

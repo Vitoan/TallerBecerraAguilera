@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Helpers;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Linq;
 using System.Threading.Tasks;
@@ -27,9 +29,15 @@ namespace TallerBecerraAguilera.Controllers
         }
 
         [Authorize(Roles = "Administrador")]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int pageNumber = 1)
         {
-            return View(await _repo.ObtenerTodosAsync());
+            const int pageSize = 10;
+            var query = _repo.Query()
+                .AsNoTracking()
+                .OrderByDescending(x => x.id);
+
+            var paginated = await PaginatedList<OtRepuesto>.CreateAsync(query, pageNumber, pageSize);
+            return View(paginated);
         }
 
         [HttpGet]

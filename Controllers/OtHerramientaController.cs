@@ -3,6 +3,7 @@ using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Helpers;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System;
@@ -27,42 +28,41 @@ namespace TallerBecerraAguilera.Controllers
             _otRepo = otRepo;
         }
 
-        public async Task<IActionResult> Index(string empleadoFiltro = "")
+        public async Task<IActionResult> Index(string? empleadoFiltro = null, int pageNumber = 1)
         {
+            const int pageSize = 10;
+            var query = _repo.Query().AsNoTracking();
+
             if (User.IsInRole("Administrador"))
             {
-        // Obtenemos todos los registros
-                var query = _repo.Query();
-
-                // Filtrado por empleado si se pasó algo en el input
-                if (!string.IsNullOrEmpty(empleadoFiltro))
+                if (!string.IsNullOrWhiteSpace(empleadoFiltro))
                 {
+                    var filtro = empleadoFiltro.Trim().ToLower();
                     query = query.Where(o =>
-                        (o.Empleado != null &&
-                        (o.Empleado.Nombre.Contains(empleadoFiltro, StringComparison.OrdinalIgnoreCase) ||
-                        o.Empleado.Apellido.Contains(empleadoFiltro, StringComparison.OrdinalIgnoreCase)))
-                    );
+                        o.Empleado != null &&
+                        (o.Empleado.Nombre.ToLower().Contains(filtro) ||
+                         o.Empleado.Apellido.ToLower().Contains(filtro)));
                 }
 
-                var lista = await query
-                    .OrderByDescending(x => x.fecha_prestamo)
-                    .ToListAsync();
+                ViewBag.EmpleadoSeleccionado = empleadoFiltro;
+            }
+            else
+            {
+                var usuarioIdClaim = User.FindFirst("Id")?.Value;
+                if (!int.TryParse(usuarioIdClaim, out int usuarioId)) return Forbid();
 
-                ViewBag.EmpleadoSeleccionado = empleadoFiltro; // Para mantener el texto en el input
+                var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
+                if (empleado == null) return Forbid();
 
-                return View(lista);
+                query = query.Where(o => o.empleado_id == empleado.Id);
             }
 
-            // Si es empleado, solo mostramos sus pedidos sin filtro
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
+            var paginated = await PaginatedList<OtHerramienta>.CreateAsync(
+                query.OrderByDescending(x => x.fecha_prestamo),
+                pageNumber,
+                pageSize);
 
-            var usuarioId = int.Parse(usuarioIdClaim);
-
-            var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
-            if (empleado == null) return Forbid();
-
-            return View(await _repo.ObtenerPorEmpleado(empleado.Id));
+            return View(paginated);
         }
 
         public async Task<IActionResult> Create(int herramientaId)

@@ -1,4 +1,4 @@
-@model List<TallerBecerraAguilera.Models.OtHerramienta>
+@model TallerBecerraAguilera.Helpers.PaginatedList<TallerBecerraAguilera.Models.OtHerramienta>
 
 @{
     ViewData["Title"] = "Pedidos de Herramienta";
@@ -20,36 +20,39 @@
         </div>
     </div>
 
-    <!-- 🔍 FILTRO POR EMPLEADO -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 px-6 py-4">
-        <form method="get" class="flex flex-col md:flex-row gap-4 items-end">
+    @if (User.IsInRole("Administrador"))
+    {
+        <!-- 🔍 FILTRO POR EMPLEADO -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 px-6 py-4">
+            <form method="get" class="flex flex-col md:flex-row gap-4 items-end">
 
-            <div class="flex-1">
-                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">
-                    Filtrar por empleado
-                </label>
-                <input type="text" name="empleado" value="@ViewBag.EmpleadoSeleccionado"
-                       class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-primary focus:border-primary text-sm"
-                       placeholder="Nombre o Apellido del empleado">
-            </div>
+                <div class="flex-1">
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">
+                        Filtrar por empleado
+                    </label>
+                    <input type="text" name="empleadoFiltro" value="@ViewBag.EmpleadoSeleccionado"
+                           class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-primary focus:border-primary text-sm"
+                           placeholder="Nombre o Apellido del empleado">
+                </div>
 
-            <div>
-                <button type="submit"
-                        class="w-full bg-primary hover:bg-primaryDark text-white py-2 rounded-lg text-sm font-medium transition">
-                    Filtrar
-                </button>
-            </div>
+                <div>
+                    <button type="submit"
+                            class="w-full bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                        Filtrar
+                    </button>
+                </div>
 
-            <div>
-                <a asp-action="Index"
-                   class="w-full inline-flex justify-center bg-white border border-gray-300
-                          text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
-                    Limpiar
-                </a>
-            </div>
+                <div>
+                    <a asp-action="Index"
+                       class="w-full inline-flex justify-center bg-white border border-gray-300
+                              text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                        Limpiar
+                    </a>
+                </div>
 
-        </form>
-    </div>
+            </form>
+        </div>
+    }
 
     @if (!Model.Any())
     {
@@ -163,6 +166,26 @@
                         }
                     </tbody>
                 </table>
+            </div>
+
+            <div class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                <span class="text-sm text-gray-500">
+                    Página @Model.PageIndex de @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
+                </span>
+                <div class="flex gap-2">
+                    <a asp-action="Index"
+                       asp-route-pageNumber="@(Model.PageIndex - 1)"
+                       asp-route-empleadoFiltro="@ViewBag.EmpleadoSeleccionado"
+                       class="px-3 py-1.5 rounded-lg border text-sm font-medium @(Model.HasPreviousPage ? "bg-white text-gray-700 hover:bg-gray-100" : "bg-gray-100 text-gray-400 pointer-events-none")">
+                        Anterior
+                    </a>
+                    <a asp-action="Index"
+                       asp-route-pageNumber="@(Model.PageIndex + 1)"
+                       asp-route-empleadoFiltro="@ViewBag.EmpleadoSeleccionado"
+                       class="px-3 py-1.5 rounded-lg border text-sm font-medium @(Model.HasNextPage ? "bg-white text-gray-700 hover:bg-gray-100" : "bg-gray-100 text-gray-400 pointer-events-none")">
+                        Siguiente
+                    </a>
+                </div>
             </div>
         </div>
     }

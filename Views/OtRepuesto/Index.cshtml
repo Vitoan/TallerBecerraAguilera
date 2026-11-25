@@ -1,4 +1,4 @@
-@model List<TallerBecerraAguilera.Models.OtRepuesto>
+@model TallerBecerraAguilera.Helpers.PaginatedList<TallerBecerraAguilera.Models.OtRepuesto>
 
 @{
     ViewData["Title"] = "Historial de Repuesto Usados";
@@ -90,6 +90,24 @@
                         }
                     </tbody>
                 </table>
+            </div>
+
+            <div class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                <span class="text-sm text-gray-500">
+                    Página @Model.PageIndex de @(Model.TotalPages == 0 ? 1 : Model.TotalPages)
+                </span>
+                <div class="flex gap-2">
+                    <a asp-action="Index"
+                       asp-route-pageNumber="@(Model.PageIndex - 1)"
+                       class="px-3 py-1.5 rounded-lg border text-sm font-medium @(Model.HasPreviousPage ? "bg-white text-gray-700 hover:bg-gray-100" : "bg-gray-100 text-gray-400 pointer-events-none")">
+                        Anterior
+                    </a>
+                    <a asp-action="Index"
+                       asp-route-pageNumber="@(Model.PageIndex + 1)"
+                       class="px-3 py-1.5 rounded-lg border text-sm font-medium @(Model.HasNextPage ? "bg-white text-gray-700 hover:bg-gray-100" : "bg-gray-100 text-gray-400 pointer-events-none")">
+                        Siguiente
+                    </a>
+                </div>
             </div>
         </div>
     }
