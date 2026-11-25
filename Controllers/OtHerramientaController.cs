@@ -123,7 +123,9 @@ namespace TallerBecerraAguilera.Controllers
             return RedirectToAction("Index", "Herramienta");
         }
 
+        [HttpPost]
         [Authorize(Roles = "Administrador")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             await _repo.EliminarAsync(id);

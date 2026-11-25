@@ -69,7 +69,9 @@ namespace TallerBecerraAguilera.Controllers
             return RedirectToAction("Index", new { herramientaId });
         }
 
+        [HttpPost]
         [Authorize(Roles = "Administrador")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id, int herramientaId)
         {
             await _repo.EliminarAsync(id);

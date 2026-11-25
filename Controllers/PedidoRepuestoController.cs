@@ -164,6 +164,7 @@ namespace TallerBecerraAguilera.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrador")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, PedidoRepuesto pedido)
         {
             if (id != pedido.Id) return NotFound();
@@ -183,6 +184,7 @@ namespace TallerBecerraAguilera.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrador")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CambiarEstado(int pedidoId, EstadoPedido estado)
         {
             await _repo.CambiarEstadoAsync(pedidoId, estado);

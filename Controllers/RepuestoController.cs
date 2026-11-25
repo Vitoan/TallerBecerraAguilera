@@ -57,6 +57,7 @@ namespace TallerBecerraAguilera.Controllers
 
         [Authorize(Roles = "Administrador")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Repuesto repuesto)
         {
             if (!ModelState.IsValid)
@@ -78,6 +79,7 @@ namespace TallerBecerraAguilera.Controllers
 
         [Authorize(Roles = "Administrador")]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Repuesto repuesto)
         {
             if (!ModelState.IsValid)
@@ -93,11 +95,13 @@ namespace TallerBecerraAguilera.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var repuesto = await _repo.GetByIdAsync(id);
+            if (repuesto == null) return NotFound();
             return View(repuesto);
         }
 
         [Authorize(Roles = "Administrador")]
         [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             try

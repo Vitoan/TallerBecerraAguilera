@@ -33,6 +33,7 @@ namespace TallerBecerraAguilera.Controllers
 
         // POST: Agregar
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add([FromBody] Proveedor proveedor)
         {
             if (proveedor == null || string.IsNullOrWhiteSpace(proveedor.Nombre))
@@ -48,6 +49,7 @@ namespace TallerBecerraAguilera.Controllers
 
         // POST: Editar
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update([FromBody] Proveedor proveedor)
         {
             if (proveedor == null || proveedor.Id == 0 || string.IsNullOrWhiteSpace(proveedor.Nombre))
@@ -59,18 +61,22 @@ namespace TallerBecerraAguilera.Controllers
 
         // POST: Eliminar
         [HttpPost]
-public async Task<IActionResult> Delete([FromBody] Proveedor proveedor)
-{
-    try
-    {
-        await _repo.DeleteAsync(proveedor.Id);
-        return Ok();
-    }
-    catch (InvalidOperationException ex)
-    {
-        return BadRequest(ex.Message);
-    }
-}
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete([FromBody] Proveedor proveedor)
+        {
+            if (proveedor == null || proveedor.Id <= 0)
+                return BadRequest("ID de proveedor inválido.");
+
+            try
+            {
+                await _repo.DeleteAsync(proveedor.Id);
+                return Ok();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
 
     }
 }

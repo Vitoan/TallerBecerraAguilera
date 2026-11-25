@@ -60,6 +60,7 @@ namespace TallerBecerraAguilera.Controllers
 
         // POST: Eliminar un repuesto del pedido
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int pedidoId, int repuestoId)
         {
             var pedido = await _pedidoRepo.GetByIdAsync(pedidoId);
