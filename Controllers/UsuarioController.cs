@@ -109,7 +109,7 @@ public class UsuarioController : Controller
             issuer: _config["TokenAuthentication:Issuer"],
             audience: _config["TokenAuthentication:Audience"],
             claims: claims,
-            expires: DateTime.Now.AddHours(2),
+            expires: DateTime.UtcNow.AddHours(2),
             signingCredentials: creds);
 
         return new JwtSecurityTokenHandler().WriteToken(token);

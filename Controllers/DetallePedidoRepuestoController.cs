@@ -24,12 +24,9 @@ namespace TallerBecerraAguilera.Controllers
         }
 
         // GET: Formulario para agregar repuesto al pedido
-        public async Task<IActionResult> Create(int pedidoId)
+        public IActionResult Create(int pedidoId)
         {
             var modelo = new DetallePedidoRepuesto { pedido_id = pedidoId };
-
-            await CargarRepuestosAsync();
-
             return View(modelo);
         }
 
@@ -40,7 +37,6 @@ namespace TallerBecerraAguilera.Controllers
         {
             if (!ModelState.IsValid)
             {
-                await CargarRepuestosAsync();
                 return View(item);
             }
 
@@ -52,7 +48,6 @@ namespace TallerBecerraAguilera.Controllers
             catch (Exception)
             {
                 ModelState.AddModelError("", "Este repuesto ya está en el pedido. Edítalo o elimínalo primero.");
-                await CargarRepuestosAsync();
                 return View(item);
             }
 
@@ -85,21 +80,6 @@ namespace TallerBecerraAguilera.Controllers
             }
 
             return RedirectToAction("Details", "PedidoRepuesto", new { id = pedidoId });
-        }
-
-        // Método auxiliar para cargar el dropdown
-        private async Task CargarRepuestosAsync()
-        {
-            var repuesto = await _repuestoRepo.GetAllAsync();
-
-            ViewBag.Repuesto = repuesto
-                .Select(r => new SelectListItem
-                {
-                    Value = r.id.ToString(),
-                    Text = r.descripcion ?? "(Sin descripción)"
-                })
-                .OrderBy(x => x.Text)
-                .ToList();
         }
 
         public async Task<IActionResult> GetRepuestos(string? term)

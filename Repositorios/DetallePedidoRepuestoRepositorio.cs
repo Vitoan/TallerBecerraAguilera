@@ -56,10 +56,5 @@ namespace TallerBecerraAguilera.Repositorios
                 await _repuestoRepo.AumentarStockAsync(repuestoId, cantidad);
             }
         }
-
-        public async Task<IEnumerable<Repuesto>> GetAllRepuestosAsync()
-        {
-            return await _context.Repuesto.OrderBy(r => r.descripcion).ToListAsync();
-        }
     }
 }

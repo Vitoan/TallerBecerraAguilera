@@ -12,6 +12,5 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task AddAsync(DetallePedidoRepuesto item);
         Task DeleteAsync(int pedidoId, int repuestoId);
         Task RecibirRepuestoAsync(int pedidoId, int repuestoId, int cantidad);
-        Task<IEnumerable<Repuesto>> GetAllRepuestosAsync();
     }
 }

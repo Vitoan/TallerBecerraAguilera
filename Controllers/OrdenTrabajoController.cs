@@ -22,35 +22,6 @@ namespace TallerBecerraAguilera.Controllers
         }
 
         // ===========================
-        // DROPDOWNS: Vehículos y Empleado
-        // ===========================
-
-        private async Task PopulateDropDownsAsync(object? selectedVehiculo = null, object? selectedEmpleado = null)
-        {
-            // Dropdown de Vehículos (Patente y Cliente)
-            var vehiculo = await _otRepositorio.GetAllVehiculosAsync() ?? new List<Vehiculo>();
-            var vehiculoList = vehiculo.Select(v => new
-            {
-                Id = v.id,
-                // Formato: "Patente - Cliente Nombre Completo"
-                DisplayName = $"{v.patente} - {v.Cliente?.Nombre} {v.Cliente?.Apellido}" 
-            }).ToList();
-            
-            ViewBag.VehiculoId = new SelectList(vehiculoList, "Id", "DisplayName", selectedVehiculo);
-            
-            // Dropdown de Empleado (Nombre Completo)
-            var empleado = await _otRepositorio.GetAllEmpleadosAsync();
-            var empleadoList = empleado.Select(e => new
-            {
-                e.Id,
-                // Asumiendo que Empleado tiene Nombre y Apellido
-                DisplayName = $"{e.Nombre} {e.Apellido}" 
-            }).ToList();
-            
-            ViewBag.EmpleadoId = new SelectList(empleadoList, "Id", "DisplayName", selectedEmpleado);
-        }
-
-        // ===========================
         // CRUD ACTIONS
         // ===========================
         

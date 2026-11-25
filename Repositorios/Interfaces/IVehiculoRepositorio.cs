@@ -16,6 +16,5 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task UpdateAsync(Vehiculo vehiculo);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
-        Task<IEnumerable<Cliente>> GetAllClientesAsync();
     }
 }

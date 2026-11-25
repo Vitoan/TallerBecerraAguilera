@@ -77,7 +77,6 @@ namespace TallerBecerraAguilera.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            await PopulateClientesDropDownList(vehiculo.clienteId);
             return View(vehiculo);
         }
 
@@ -136,7 +135,6 @@ namespace TallerBecerraAguilera.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            await PopulateClientesDropDownList(vehiculo.clienteId);
             return View(vehiculo);
         }
 
@@ -171,19 +169,6 @@ namespace TallerBecerraAguilera.Controllers
                 TempData["Error"] = ex.Message;
                 return RedirectToAction(nameof(Delete), new { id });
             }
-        }
-
-
-        // ===========================
-        // DROPDOWN DE CLIENTES
-        // ===========================
-        private async Task PopulateClientesDropDownList(object? selectedCliente = null)
-        {
-            // Asumiendo que esta función está definida en IVehiculoRepositorio y trae Cliente
-            var cliente = await _vehiculoRepositorio.GetAllClientesAsync();
-            
-            // Usando "Id" y "NombreCompleto" de tu modelo Cliente
-            ViewBag.ClienteId = new SelectList(cliente, "Id", "NombreCompleto", selectedCliente);
         }
     }
 }

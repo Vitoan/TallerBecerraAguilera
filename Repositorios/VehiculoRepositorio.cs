@@ -93,11 +93,5 @@ namespace TallerBecerraAguilera.Repositorios
         {
             return await _context.Vehiculo.AnyAsync(v => v.id == id);
         }
-
-        // Obtener todos los cliente (necesario para el DropDownList en Create/Edit)
-        public async Task<IEnumerable<Cliente>> GetAllClientesAsync()
-        {
-            return await _context.Cliente.ToListAsync();
-        }
     }
 }

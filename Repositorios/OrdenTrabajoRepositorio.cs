@@ -112,16 +112,6 @@ namespace TallerBecerraAguilera.Repositorios
             return await _context.OrdenTrabajo.AnyAsync(o => o.Id == id);
         }
 
-        public async Task<IEnumerable<Vehiculo>> GetAllVehiculosAsync()
-        {
-            return await _context.Vehiculo.Include(v => v.Cliente).ToListAsync();
-        }
-
-        public async Task<IEnumerable<Empleado>> GetAllEmpleadosAsync()
-        {
-            return await _context.Empleado.ToListAsync();
-        }
-
         public async Task<List<Vehiculo>> BuscarVehiculosAsync(string? term)
         {
             var query = _context.Vehiculo.AsNoTracking().Include(v => v.Cliente).AsQueryable();

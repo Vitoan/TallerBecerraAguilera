@@ -60,25 +60,6 @@ namespace TallerBecerraAguilera.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrador")]
-        public async Task<IActionResult> Subir(int herramientaId, IFormFile archivo)
-        {
-            if (archivo == null)
-            {
-                TempData["Error"] = "Debe seleccionar una imagen.";
-                return RedirectToAction("Index", new { herramientaId });
-            }
-
-            await _repo.GuardarAsync(new ImagenHerramienta
-            {
-                HerramientaId = herramientaId,
-                Archivo = archivo
-            });
-
-            return RedirectToAction("Index", new { herramientaId });
-        }
-
-        [HttpPost]
-        [Authorize(Roles = "Administrador")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id, int herramientaId)
         {
