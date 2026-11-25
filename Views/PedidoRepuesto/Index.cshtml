@@ -120,29 +120,38 @@
                                 <td class="px-5 py-4">@item.Fecha.ToString("dd/MM/yyyy")</td>
 
                                 <td class="px-5 py-4 text-center">
-                                    <form asp-action="CambiarEstado"
-                                      method="post"
-                                      class="flex items-center justify-center gap-2">
+                                    @if (User.IsInRole("Administrador"))
+                                    {
+                                        <form asp-action="CambiarEstado"
+                                          method="post"
+                                          class="flex items-center justify-center gap-2">
 
-                                    <input type="hidden" name="pedidoId" value="@item.Id" />
+                                        <input type="hidden" name="pedidoId" value="@item.Id" />
 
-                                    <select name="estado"
-                                            class="border rounded px-2 py-1 text-sm">
+                                        <select name="estado"
+                                                class="border rounded px-2 py-1 text-sm">
 
-                                        @foreach (EstadoPedido e in Enum.GetValues(typeof(EstadoPedido)))
-                                        {
-                                            <option value="@e" selected="@(item.Estado == e)">
-                                                @e
-                                            </option>
-                                        }
-                                    </select>
+                                            @foreach (EstadoPedido e in Enum.GetValues(typeof(EstadoPedido)))
+                                            {
+                                                <option value="@e" selected="@(item.Estado == e)">
+                                                    @e
+                                                </option>
+                                            }
+                                        </select>
 
-                                    <button type="submit"
-                                            class="text-green-600 hover:text-green-800"
-                                            title="Confirmar cambio">
-                                        ✔
-                                    </button>
-                                    </form>
+                                        <button type="submit"
+                                                class="text-green-600 hover:text-green-800"
+                                                title="Confirmar cambio">
+                                            ✔
+                                        </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2.5 py-1 inline-flex text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
+                                            @item.Estado
+                                        </span>
+                                    }
                                 </td>
 
                                 <td class="px-5 py-4 text-right">

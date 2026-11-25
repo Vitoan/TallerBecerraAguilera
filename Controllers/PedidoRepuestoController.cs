@@ -182,6 +182,7 @@ namespace TallerBecerraAguilera.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> CambiarEstado(int pedidoId, EstadoPedido estado)
         {
             await _repo.CambiarEstadoAsync(pedidoId, estado);

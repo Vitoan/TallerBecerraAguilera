@@ -260,10 +260,15 @@ public class UsuarioController : Controller
         return RedirectToAction("Index");
     }
 
+    private bool TryGetCurrentUserId(out int userId)
+    {
+        return int.TryParse(User.FindFirst("Id")?.Value, out userId);
+    }
+
     [Authorize]
     public async Task<IActionResult> Perfil()
     {
-        int id = int.Parse(User.FindFirst("Id")!.Value);
+        if (!TryGetCurrentUserId(out int id)) return Forbid();
         var user = await _repo.ObtenerPorId(id);
         if (user == null) return NotFound();
         return View(user);
@@ -272,12 +277,20 @@ public class UsuarioController : Controller
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarDatosPersonales(Usuario model)
+    public async Task<IActionResult> EditarDatosPersonales(string email)
     {
-        var user = await _repo.ObtenerPorId(model.id);
+        if (!TryGetCurrentUserId(out int userId)) return Forbid();
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["Error"] = "El email es obligatorio.";
+            return RedirectToAction("Perfil");
+        }
+
+        var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
 
-        user.email = model.email;
+        user.email = email.Trim();
         await _repo.Actualizar(user);
 
         TempData["Success"] = "Datos actualizados correctamente.";
@@ -287,9 +300,11 @@ public class UsuarioController : Controller
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CambiarClave(int id, string ClaveActual, string NuevaClave, string ConfirmarClave)
+    public async Task<IActionResult> CambiarClave(string ClaveActual, string NuevaClave, string ConfirmarClave)
     {
-        var user = await _repo.ObtenerPorId(id);
+        if (!TryGetCurrentUserId(out int userId)) return Forbid();
+
+        var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
 
         if (NuevaClave != ConfirmarClave)
@@ -315,9 +330,11 @@ public class UsuarioController : Controller
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarAvatar(int id, IFormFile? Avatar, bool EliminarAvatar = false)
+    public async Task<IActionResult> EditarAvatar(IFormFile? Avatar, bool EliminarAvatar = false)
     {
-        var user = await _repo.ObtenerPorId(id);
+        if (!TryGetCurrentUserId(out int userId)) return Forbid();
+
+        var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
 
         string uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");

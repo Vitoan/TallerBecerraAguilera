@@ -136,6 +136,7 @@ namespace TallerBecerraAguilera.Controllers.Api
         // Authorization: Bearer <TOKEN>
         // -------------------------------------------------------------
         [HttpPost]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrador")]
         public async Task<IActionResult> Create([FromBody] Repuesto repuesto)
         {
             if (repuesto == null)
@@ -158,6 +159,7 @@ namespace TallerBecerraAguilera.Controllers.Api
         // Authorization: Bearer <TOKEN>
         // -------------------------------------------------------------
         [HttpDelete("{id}")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)
         {
             var repuesto = await _repo.GetByIdAsync(id);
@@ -165,7 +167,14 @@ namespace TallerBecerraAguilera.Controllers.Api
             if (repuesto == null)
                 return NotFound("Repuesto no encontrado");
 
-            await _repo.DeleteAsync(id);
+            try
+            {
+                await _repo.DeleteAsync(id);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { mensaje = ex.Message });
+            }
 
             return Ok(new
             {
