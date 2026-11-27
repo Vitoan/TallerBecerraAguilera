@@ -15,8 +15,5 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task UpdateAsync(Repuesto repuesto);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
-        Task<int> ContarStockCritico();
-        Task AumentarStockAsync(int repuestoId, int cantidad);
-        Task DescontarStockAsync(int repuestoId, int cantidad);
     }
 }

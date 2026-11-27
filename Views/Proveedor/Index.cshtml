@@ -211,7 +211,7 @@
                          })
                          .catch(err => {
                              console.error(err);
-                             alert('Ocurrió un error al guardar. Revisa la consola.');
+                             alert(err.response?.data || 'Ocurrió un error al guardar.');
                          });
                 },
                 editarProveedor(p) {
@@ -230,7 +230,7 @@
                              this.cancelarEdicion(); // Resetea form
                              this.cargarProveedores();
                          })
-                         .catch(err => alert('Error al eliminar.'));
+                         .catch(err => alert(err.response?.data || 'Error al eliminar.'));
                 },
                 cancelarEdicion() {
                     this.nuevo = { id: 0, nombre: '', contacto: '', telefono: '', condicionesCompra: '' };

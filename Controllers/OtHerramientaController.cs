@@ -123,13 +123,16 @@ namespace TallerBecerraAguilera.Controllers
                 return View(modelo);
             }
 
-            modelo.fecha_prestamo = DateTime.Now;
+            var (ok, mensaje) = await _repo.PrestarHerramientaAsync(modelo);
+            if (!ok)
+            {
+                ModelState.AddModelError("", mensaje);
+                ViewBag.Herramienta = herramienta;
+                ViewBag.OTs = ots;
+                return View(modelo);
+            }
 
-            await _repo.CrearAsync(modelo);
-
-            herramienta!.Estado = EstadoHerramienta.EnUso;
-            await _herramientasRepo.UpdateAsync(herramienta);
-
+            TempData["success"] = mensaje;
             return RedirectToAction("Index", "Herramienta");
         }
 

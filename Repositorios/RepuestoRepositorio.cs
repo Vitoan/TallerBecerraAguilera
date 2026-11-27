@@ -10,8 +10,8 @@ namespace TallerBecerraAguilera.Repositorios
         public IQueryable<Repuesto> Query()
         {
             return _context.Repuesto
-                .Include(r => r.Proveedor)
-                .AsQueryable();
+                .AsNoTracking()
+                .Include(r => r.Proveedor);
         }
 
         private readonly ApplicationDbContext _context;
@@ -67,32 +67,6 @@ namespace TallerBecerraAguilera.Repositorios
         public async Task<bool> ExistsAsync(int id)
         {
             return await _context.Repuesto.AnyAsync(r => r.id == id);
-        }
-
-        public async Task<int> ContarStockCritico()
-        {
-            return await _context.Repuesto
-                .CountAsync(r => r.cantidadStock <= r.stockMinimo && r.stockMinimo > 0);
-        }
-
-        public async Task AumentarStockAsync(int repuestoId, int cantidad)
-        {
-            var repuesto = await _context.Repuesto.FindAsync(repuestoId);
-            if (repuesto != null)
-            {
-                repuesto.cantidadStock += cantidad;
-                await _context.SaveChangesAsync();
-            }
-        }
-
-        public async Task DescontarStockAsync(int repuestoId, int cantidad)
-        {
-            var repuesto = await _context.Repuesto.FindAsync(repuestoId);
-            if (repuesto != null && repuesto.cantidadStock >= cantidad)
-            {
-                repuesto.cantidadStock -= cantidad;
-                await _context.SaveChangesAsync();
-            }
         }
     }
 }

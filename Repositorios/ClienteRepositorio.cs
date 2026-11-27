@@ -13,7 +13,7 @@ namespace TallerBecerraAguilera.Repositorios
     {
         public IQueryable<Cliente> Query()
         {
-            return _context.Cliente.AsQueryable();
+            return _context.Cliente.AsNoTracking();
         }
 
         public async Task<List<Cliente>> BuscarPorTerminoAsync(string term)
@@ -22,11 +22,12 @@ namespace TallerBecerraAguilera.Repositorios
                 return new List<Cliente>();
 
             return await _context.Cliente
+                .AsNoTracking()
                 .Where(c => c.Nombre.Contains(term) || 
                             c.Apellido.Contains(term) || 
                             c.Dni.Contains(term))
                 .OrderBy(c => c.Apellido)
-                .Take(10) // Limitamos a 10 para no saturar la red
+                .Take(20)
                 .ToListAsync();
         }
         private readonly ApplicationDbContext _context;

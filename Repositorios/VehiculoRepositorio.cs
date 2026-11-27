@@ -11,8 +11,8 @@ namespace TallerBecerraAguilera.Repositorios
         public IQueryable<Vehiculo> Query()
         {
             return _context.Vehiculo
-                .Include(v => v.Cliente)
-                .AsQueryable(); 
+                .AsNoTracking()
+                .Include(v => v.Cliente);
         }
 
         private readonly ApplicationDbContext _context;

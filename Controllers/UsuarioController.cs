@@ -4,35 +4,27 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Models;
-using TallerBecerraAguilera.Repositorios;
-using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Helpers;
 
 public class UsuarioController : Controller
 {
     private readonly IUsuarioRepositorio _repo;
+    private readonly IEmpleadoRepositorio _empleadoRepo;
     private readonly PasswordHasher<Usuario> _hasher;
-    private readonly IConfiguration _config;
-    private readonly ApplicationDbContext _context;
     private readonly IWebHostEnvironment _env;
 
     public UsuarioController(
         IUsuarioRepositorio repo,
+        IEmpleadoRepositorio empleadoRepo,
         PasswordHasher<Usuario> hasher,
-        IConfiguration config,
-        ApplicationDbContext context,
         IWebHostEnvironment env)
     {
         _repo = repo;
+        _empleadoRepo = empleadoRepo;
         _hasher = hasher;
-        _config = config;
-        _context = context;
         _env = env;
     }
 
@@ -51,22 +43,16 @@ public class UsuarioController : Controller
         ViewData["ReturnUrl"] = returnUrl;
 
         var user = await _repo.ObtenerPorEmail(email);
-        if (user == null)
+        if (user == null || _hasher.VerifyHashedPassword(user, user.password_hash!, password) == PasswordVerificationResult.Failed)
         {
-            ModelState.AddModelError("", "Usuario no encontrado.");
-            return View();
-        }
-
-        var result = _hasher.VerifyHashedPassword(user, user.password_hash!, password);
-        if (result == PasswordVerificationResult.Failed)
-        {
-            ModelState.AddModelError("", "Contraseña incorrecta.");
+            ModelState.AddModelError("", "Credenciales inválidas.");
             return View();
         }
 
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.id.ToString()),
+            new Claim(ClaimTypes.Name, user.email),
             new Claim(ClaimTypes.Email, user.email),
             new Claim(ClaimTypes.Role, user.rol),
             new Claim("Id", user.id.ToString())
@@ -76,9 +62,6 @@ public class UsuarioController : Controller
         var principal = new ClaimsPrincipal(identity);
 
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-
-        var token = GenerarJwt(user);
-        TempData["jwt"] = token;
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             return Redirect(returnUrl);
@@ -90,29 +73,6 @@ public class UsuarioController : Controller
     {
         await HttpContext.SignOutAsync();
         return RedirectToAction("Login", "Usuario");
-    }
-
-    private string GenerarJwt(Usuario user)
-    {
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["TokenAuthentication:SecretKey"]!));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.id.ToString()),
-            new Claim(ClaimTypes.Email, user.email),
-            new Claim(ClaimTypes.Role, user.rol),
-            new Claim("Id", user.id.ToString())
-        };
-
-        var token = new JwtSecurityToken(
-            issuer: _config["TokenAuthentication:Issuer"],
-            audience: _config["TokenAuthentication:Audience"],
-            claims: claims,
-            expires: DateTime.UtcNow.AddHours(2),
-            signingCredentials: creds);
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
     [Authorize(Roles = "Administrador")]
@@ -142,7 +102,19 @@ public class UsuarioController : Controller
         if (string.IsNullOrWhiteSpace(password_hash))
         {
             ModelState.AddModelError("password_hash", "La contraseña es obligatoria.");
-            
+        }
+
+        if (!string.IsNullOrWhiteSpace(model.email))
+        {
+            model.email = model.email.Trim();
+            if (await _repo.ObtenerPorEmail(model.email) != null)
+            {
+                ModelState.AddModelError("email", "Ya existe un usuario con ese correo electrónico.");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
             return View(model);
         }
 
@@ -151,18 +123,17 @@ public class UsuarioController : Controller
 
         if (EmpleadoId.HasValue)
         {
-            var empleado = await _context.Empleado.FindAsync(EmpleadoId.Value);
+            var empleado = await _empleadoRepo.GetByIdAsync(EmpleadoId.Value);
 
             if (empleado != null)
             {
                 if (empleado.UsuarioId != null)
                 {
-                    empleado.UsuarioId = null;
                     TempData["Info"] = "El empleado tenía otro usuario asignado. Se reemplazó correctamente.";
                 }
 
                 empleado.UsuarioId = model.id;
-                await _context.SaveChangesAsync();
+                await _empleadoRepo.UpdateAsync(empleado);
             }
         }
 
@@ -175,9 +146,8 @@ public class UsuarioController : Controller
         var user = await _repo.ObtenerPorId(id);
         if (user == null) return NotFound();
 
-        var asignado = await _context.Empleado
-            .FirstOrDefaultAsync(e => e.UsuarioId == user.id);
-        
+        var asignado = await _empleadoRepo.GetByUsuarioIdAsync(user.id);
+
         ViewBag.empleadoActual = asignado?.Id;
         ViewBag.EmpleadoNombre = asignado?.NombreCompleto;
         return View(user);
@@ -191,6 +161,26 @@ public class UsuarioController : Controller
         var user = await _repo.ObtenerPorId(model.id);
         if (user == null) return NotFound();
 
+        ModelState.Remove("password_hash");
+
+        if (!string.IsNullOrWhiteSpace(model.email))
+        {
+            model.email = model.email.Trim();
+            var existente = await _repo.ObtenerPorEmail(model.email);
+            if (existente != null && existente.id != model.id)
+            {
+                ModelState.AddModelError("email", "Ya existe otro usuario con ese correo electrónico.");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var asignado = await _empleadoRepo.GetByUsuarioIdAsync(user.id);
+            ViewBag.empleadoActual = asignado?.Id;
+            ViewBag.EmpleadoNombre = asignado?.NombreCompleto;
+            return View(model);
+        }
+
         user.email = model.email;
         user.rol = model.rol;
         if (!string.IsNullOrEmpty(model.avatar_path))
@@ -198,30 +188,30 @@ public class UsuarioController : Controller
 
         await _repo.Actualizar(user);
 
-        var empleadoActual = await _context.Empleado.FirstOrDefaultAsync(e => e.UsuarioId == model.id);
+        var empleadoActual = await _empleadoRepo.GetByUsuarioIdAsync(model.id);
 
         if (empleadoActual != null && EmpleadoId != empleadoActual.Id)
         {
             empleadoActual.UsuarioId = null;
+            await _empleadoRepo.UpdateAsync(empleadoActual);
         }
 
-        if (EmpleadoId.HasValue)
+        if (EmpleadoId.HasValue && EmpleadoId != empleadoActual?.Id)
         {
-            var nuevoEmpleado = await _context.Empleado.FindAsync(EmpleadoId.Value);
+            var nuevoEmpleado = await _empleadoRepo.GetByIdAsync(EmpleadoId.Value);
 
             if (nuevoEmpleado != null)
             {
                 if (nuevoEmpleado.UsuarioId != null && nuevoEmpleado.UsuarioId != user.id)
                 {
-                    nuevoEmpleado.UsuarioId = null;
                     TempData["Info"] = "El empleado estaba asignado a otro usuario. Se reasignó correctamente.";
                 }
 
                 nuevoEmpleado.UsuarioId = user.id;
+                await _empleadoRepo.UpdateAsync(nuevoEmpleado);
             }
         }
 
-        await _context.SaveChangesAsync();
         return RedirectToAction("Index");
     }
 
@@ -290,10 +280,18 @@ public class UsuarioController : Controller
             return RedirectToAction("Perfil");
         }
 
+        var emailTrim = email.Trim();
+        var existente = await _repo.ObtenerPorEmail(emailTrim);
+        if (existente != null && existente.id != userId)
+        {
+            TempData["Error"] = "Ya existe otro usuario con ese correo electrónico.";
+            return RedirectToAction("Perfil");
+        }
+
         var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
 
-        user.email = email.Trim();
+        user.email = emailTrim;
         await _repo.Actualizar(user);
 
         TempData["Success"] = "Datos actualizados correctamente.";
@@ -394,7 +392,7 @@ public class UsuarioController : Controller
     [HttpGet]
     public async Task<IActionResult> BuscarEmpleados(string? term)
     {
-        var query = _context.Empleado
+        var query = _empleadoRepo.Query()
             .AsNoTracking()
             .Where(e => e.UsuarioId == null);
 

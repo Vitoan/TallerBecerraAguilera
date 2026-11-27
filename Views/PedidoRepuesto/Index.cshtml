@@ -46,13 +46,11 @@
 
             <div>
                 <label class="text-xs font-bold text-gray-600">Proveedor</label>
-                <select name="proveedorId" class="w-full border rounded px-2 py-1 text-sm">
+                <select id="buscadorProveedores" name="proveedorId" class="w-full border rounded px-2 py-1 text-sm">
                     <option value="">Todos</option>
-                    @foreach (var p in ViewBag.Proveedor)
+                    @if (ViewBag.ProveedorId != null && ViewBag.ProveedorNombre != null)
                     {
-                        <option value="@p.Id" selected="@(ViewBag.ProveedorId == p.Id)">
-                            @p.Nombre
-                        </option>
+                        <option value="@ViewBag.ProveedorId" selected>@ViewBag.ProveedorNombre</option>
                     }
                 </select>
             </div>
@@ -197,3 +195,26 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#buscadorProveedores').select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: 'Todos',
+                allowClear: true,
+                minimumInputLength: 0,
+                ajax: {
+                    url: '@Url.Action("GetProveedores", "PedidoRepuesto")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) { return { term: params.term }; },
+                    processResults: function (data) { return { results: data.results }; },
+                    cache: true
+                }
+            });
+        });
+    </script>
+}

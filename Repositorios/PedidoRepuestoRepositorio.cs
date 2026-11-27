@@ -85,9 +85,9 @@ namespace TallerBecerraAguilera.Repositorios
         public IQueryable<PedidoRepuesto> Query()
         {
             return _context.PedidoRepuesto
+                .AsNoTracking()
                 .Include(p => p.Proveedor)
-                .Include(p => p.Empleado)
-                .AsQueryable();
+                .Include(p => p.Empleado);
         }
     }
 }

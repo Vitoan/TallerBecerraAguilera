@@ -149,4 +149,82 @@ public class StockYPaginadoTests : IDisposable
         Assert.True(pagina2.HasNextPage);
         Assert.Equal("Proveedor 06", pagina2[0].Nombre);
     }
+
+    [Fact]
+    public async Task UsarRepuesto_MismoRepuestoDosVeces_AcumulaCantidadYDescuentaStock()
+    {
+        var (emp, ot, rep) = await SeedBasicoAsync(stockInicial: 10);
+        var repo = new OtRepuestoRepositorio(_context);
+
+        var (ok1, _) = await repo.UsarRepuestoAsync(ot.Id, rep.id, emp.Id, 2);
+        var (ok2, _) = await repo.UsarRepuestoAsync(ot.Id, rep.id, emp.Id, 3);
+
+        Assert.True(ok1);
+        Assert.True(ok2);
+        var reg = await _context.OtRepuesto.SingleAsync(x => x.ot_id == ot.Id && x.repuesto_id == rep.id);
+        var actualizado = await _context.Repuesto.FindAsync(rep.id);
+        Assert.Equal(5, reg.cantidad_usada);
+        Assert.Equal(5, actualizado!.cantidadStock);
+    }
+
+    [Fact]
+    public async Task PrestarHerramienta_DisponibleCambiaAEnUso_YRechazaSegundoPrestamo()
+    {
+        var (emp, ot, _) = await SeedBasicoAsync();
+        var herr = new Herramienta { Codigo = "H001", Nombre = "Llave 10mm", Estado = EstadoHerramienta.Disponible };
+        _context.Herramienta.Add(herr);
+        await _context.SaveChangesAsync();
+
+        var repo = new OtHerramientaRepositorio(_context);
+
+        var (ok1, _) = await repo.PrestarHerramientaAsync(new OtHerramienta { ot_id = ot.Id, herramienta_id = herr.Id, empleado_id = emp.Id });
+        var (ok2, _) = await repo.PrestarHerramientaAsync(new OtHerramienta { ot_id = ot.Id, herramienta_id = herr.Id, empleado_id = emp.Id });
+
+        Assert.True(ok1);
+        Assert.False(ok2);
+        var herrDb = await _context.Herramienta.FindAsync(herr.Id);
+        Assert.Equal(EstadoHerramienta.EnUso, herrDb!.Estado);
+    }
+
+    [Fact]
+    public async Task DevolverHerramienta_OtroEmpleado_RechazaAntiIdor()
+    {
+        var (emp1, ot, _) = await SeedBasicoAsync();
+        var emp2 = new Empleado { Nombre = "Pedro", Apellido = "Lopez", Telefono = "444" };
+        var herr = new Herramienta { Codigo = "H002", Nombre = "Taladro", Estado = EstadoHerramienta.Disponible };
+        _context.Empleado.Add(emp2);
+        _context.Herramienta.Add(herr);
+        await _context.SaveChangesAsync();
+
+        var repo = new OtHerramientaRepositorio(_context);
+        var prestamo = new OtHerramienta { ot_id = ot.Id, herramienta_id = herr.Id, empleado_id = emp1.Id };
+        await repo.PrestarHerramientaAsync(prestamo);
+
+        var devOtro = await repo.DevolverHerramienta(prestamo.id, emp2.Id);
+        var devDueno = await repo.DevolverHerramienta(prestamo.id, emp1.Id);
+
+        Assert.False(devOtro);
+        Assert.True(devDueno);
+        var herrDb = await _context.Herramienta.FindAsync(herr.Id);
+        Assert.Equal(EstadoHerramienta.Disponible, herrDb!.Estado);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-3)]
+    public async Task PaginatedList_CreateAsync_PageIndexMenorAUno_NormalizaAPaginaUno(int pageIndex)
+    {
+        for (int i = 1; i <= 4; i++)
+            _context.Proveedor.Add(new Proveedor { Nombre = $"Prov {i}", Telefono = "123", Contacto = "A" });
+        await _context.SaveChangesAsync();
+
+        var pagina = await PaginatedList<Proveedor>.CreateAsync(
+            _context.Proveedor.AsNoTracking().OrderBy(p => p.Nombre),
+            pageIndex: pageIndex,
+            pageSize: 2);
+
+        Assert.Equal(1, pagina.PageIndex);
+        Assert.Equal(2, pagina.Count);
+        Assert.Equal(2, pagina.TotalPages);
+    }
 }

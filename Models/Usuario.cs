@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace TallerBecerraAguilera.Models
 {
+    [Index(nameof(email), IsUnique = true)]
     public class Usuario
     {
         [Key]

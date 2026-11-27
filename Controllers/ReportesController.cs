@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TallerBecerraAguilera.Repositorios.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.ViewModels;
 using TallerBecerraAguilera.Models;
 
@@ -11,23 +9,20 @@ namespace TallerBecerraAguilera.Controllers
     [Authorize(Roles = "Administrador")]
     public class ReportesController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IOrdenTrabajoRepositorio _otRepo;
+        private readonly IConfiguration _config;
 
-        public ReportesController(ApplicationDbContext context)
+        public ReportesController(IOrdenTrabajoRepositorio otRepo, IConfiguration config)
         {
-            _context = context;
+            _otRepo = otRepo;
+            _config = config;
         }
 
         public async Task<IActionResult> Index()
         {
-            decimal precioHora = 15000m; 
+            decimal precioHora = _config.GetValue<decimal>("Taller:PrecioHora", 15000m);
 
-            var ordenes = await _context.OrdenTrabajo
-                .AsNoTracking()
-                .Include(o => o.OtRepuesto)
-                    .ThenInclude(otr => otr.Repuesto)
-                .Where(o => o.Estado == EstadoOrden.Entregada && o.FechaIngreso >= DateTime.Now.AddMonths(-6))
-                .ToListAsync();
+            var ordenes = await _otRepo.GetEntregadasDesdeAsync(DateTime.Now.AddMonths(-6));
 
             var datosIngresos = ordenes
                 .GroupBy(o => new { o.FechaIngreso.Year, o.FechaIngreso.Month })
@@ -35,28 +30,21 @@ namespace TallerBecerraAguilera.Controllers
                 .ThenBy(g => g.Key.Month)
                 .Select(g => new {
                     Etiqueta = $"{g.Key.Month}/{g.Key.Year}",
-                    Total = g.Sum(o => 
-                        (o.HorasEstimadas ?? 0) * precioHora + 
-                        
-                        // --- CORRECCIÓN AQUÍ ---
-                        // Usamos '?' para ver si existe y '?? 0' por si es nulo
+                    Total = g.Sum(o =>
+                        (o.HorasEstimadas ?? 0) * precioHora +
                         o.OtRepuesto.Sum(r => r.cantidad_usada * (r.Repuesto?.precioUnitario ?? 0))
                     )
                 })
                 .ToList();
 
-            var datosEstados = await _context.OrdenTrabajo
-                .AsNoTracking()
-                .GroupBy(o => o.Estado)
-                .Select(g => new { Estado = g.Key, Cantidad = g.Count() })
-                .ToListAsync();
+            var datosEstados = await _otRepo.GetConteoPorEstadoAsync();
 
-            string NombreEstado(int e) => e switch { 
-                0 => "Pendiente", 
-                1 => "En Reparación", 
-                2 => "Finalizada", 
-                3 => "Entregada", 
-                _ => "Desconocido" 
+            string NombreEstado(int e) => e switch {
+                0 => "Pendiente",
+                1 => "En Reparación",
+                2 => "Finalizada",
+                3 => "Entregada",
+                _ => "Desconocido"
             };
 
             var modelo = new ReportesViewModel

@@ -98,8 +98,19 @@ namespace TallerBecerraAguilera.Controllers
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
-            var ot = await _otRepositorio.GetByIdAsync(id.Value); 
+            var ot = await _otRepositorio.GetByIdAsync(id.Value);
             if (ot == null) return NotFound();
+
+            if (!User.IsInRole("Administrador"))
+            {
+                if (!int.TryParse(User.FindFirst("Id")?.Value, out int usuarioId))
+                    return Forbid();
+
+                var empleado = await _otRepositorio.GetEmpleadoByUserIdAsync(usuarioId);
+                if (empleado == null || ot.EmpleadoId != empleado.Id)
+                    return Forbid();
+            }
+
             return View(ot);
         }
         

@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Repositorios.Interfaces;
-using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.ViewModels;
 using System.Linq;
-using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace TallerBecerraAguilera.ViewComponents
@@ -19,9 +18,9 @@ namespace TallerBecerraAguilera.ViewComponents
 
         public async Task<IViewComponentResult> InvokeAsync(int empleadoId)
         {
-            var ordenes = await _repo.GetByEmpleadoAsync(empleadoId);
-
-            var model = ordenes
+            var model = await _repo.Query()
+                .AsNoTracking()
+                .Where(o => o.EmpleadoId == empleadoId)
                 .OrderByDescending(o => o.FechaIngreso)
                 .Take(5)
                 .Select(o => new UltimasOTsViewModel
@@ -30,10 +29,10 @@ namespace TallerBecerraAguilera.ViewComponents
                     DescripcionFalla = o.DescripcionFalla,
                     FechaIngreso = o.FechaIngreso,
                     Estado = o.Estado.ToString(),
-                    Patente = $"{o.Vehiculo?.marca} {o.Vehiculo?.modelo} ({o.Vehiculo?.patente})",
-                    EmpleadoAsignado = o.Empleado?.NombreCompleto ?? ""
+                    Patente = o.Vehiculo != null ? $"{o.Vehiculo.marca} {o.Vehiculo.modelo} ({o.Vehiculo.patente})" : "S/P",
+                    EmpleadoAsignado = o.Empleado != null ? $"{o.Empleado.Nombre} {o.Empleado.Apellido}" : ""
                 })
-                .ToList();
+                .ToListAsync();
 
             return View(model);
         }

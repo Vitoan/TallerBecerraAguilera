@@ -10,7 +10,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     {
         IQueryable<OrdenTrabajo> Query();
         Task<Empleado?> GetEmpleadoByUserIdAsync(int usuarioId);
-        Task<PaginatedList<OrdenTrabajo>> GetAllPaginatedAsync(int pageIndex, int pageSize);
         Task<List<OrdenTrabajo>> GetAllAsync();
         Task<OrdenTrabajo?> GetByIdAsync(int id);
         Task AddAsync(OrdenTrabajo ot);
@@ -25,5 +24,7 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task<List<OrdenTrabajo>> GetByEmpleadoAsync(int empleadoId);
         Task<PaginatedList<OrdenTrabajo>> GetByEmpleadoPaginatedAsync(int empleadoId, int pageIndex, int pageSize);
         Task<List<OrdenTrabajo>> ObtenerPorEmpleadoYEstadoAsync(int empleadoId, EstadoOrden estado);
+        Task<List<OrdenTrabajo>> GetEntregadasDesdeAsync(DateTime desde);
+        Task<List<(EstadoOrden Estado, int Cantidad)>> GetConteoPorEstadoAsync();
     }
 }

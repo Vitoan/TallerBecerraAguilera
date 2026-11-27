@@ -15,29 +15,16 @@ namespace TallerBecerraAguilera.Repositorios
         public IQueryable<OrdenTrabajo> Query()
         {
             return _context.OrdenTrabajo
+                .AsNoTracking()
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
-                .Include(o => o.Empleado)
-                .AsQueryable();
+                .Include(o => o.Empleado);
         }
 
         public async Task<Empleado?> GetEmpleadoByUserIdAsync(int usuarioId)
         {
             return await _context.Empleado
                 .FirstOrDefaultAsync(e => e.UsuarioId == usuarioId);
-        }
-
-        public async Task<PaginatedList<OrdenTrabajo>> GetAllPaginatedAsync(int pageIndex, int pageSize)
-        {
-            // Preparamos la consulta pero NO la ejecutamos todavía (no usamos ToListAsync aquí)
-            var query = _context.OrdenTrabajo
-                .Include(o => o.Vehiculo).ThenInclude(v => v!.Cliente)
-                .Include(o => o.Empleado)
-                .OrderByDescending(o => o.FechaIngreso) // Ordenamos por fecha (las más nuevas primero)
-                .AsQueryable();
-
-            // El helper se encarga de ejecutar el SQL con LIMIT y OFFSET
-            return await PaginatedList<OrdenTrabajo>.CreateAsync(query, pageIndex, pageSize);
         }
         private readonly ApplicationDbContext _context;
 
@@ -184,11 +171,32 @@ namespace TallerBecerraAguilera.Repositorios
         }
 
         public async Task<List<OrdenTrabajo>> ObtenerPorEmpleadoYEstadoAsync(int empleadoId, EstadoOrden estado)
-    {
+        {
             return await _context.OrdenTrabajo
                 .Where(o => o.EmpleadoId == empleadoId && o.Estado == estado)
                 .OrderBy(o => o.Id)
                 .ToListAsync();
+        }
+
+        public async Task<List<OrdenTrabajo>> GetEntregadasDesdeAsync(DateTime desde)
+        {
+            return await _context.OrdenTrabajo
+                .AsNoTracking()
+                .Include(o => o.OtRepuesto)
+                    .ThenInclude(otr => otr.Repuesto)
+                .Where(o => o.Estado == EstadoOrden.Entregada && o.FechaIngreso >= desde)
+                .ToListAsync();
+        }
+
+        public async Task<List<(EstadoOrden Estado, int Cantidad)>> GetConteoPorEstadoAsync()
+        {
+            var datos = await _context.OrdenTrabajo
+                .AsNoTracking()
+                .GroupBy(o => o.Estado)
+                .Select(g => new { Estado = g.Key, Cantidad = g.Count() })
+                .ToListAsync();
+
+            return datos.Select(x => (x.Estado, x.Cantidad)).ToList();
         }
     }
 }

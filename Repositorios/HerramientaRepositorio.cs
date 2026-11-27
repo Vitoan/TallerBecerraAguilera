@@ -61,7 +61,7 @@ namespace TallerBecerraAguilera.Repositorios
 
         public IQueryable<Herramienta> Query()
         {
-            return _context.Herramienta.AsQueryable();
+            return _context.Herramienta.AsNoTracking();
         }
     }
 }

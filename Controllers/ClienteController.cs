@@ -25,7 +25,9 @@ namespace TallerBecerraAguilera.Controllers
         {
             int pageSize = 10;
             // Obtenemos la query sin ejecutar desde el repositorio
-            var query = _clienteRepositorio.Query();
+            var query = _clienteRepositorio.Query()
+                .OrderBy(c => c.Apellido)
+                .ThenBy(c => c.Nombre);
             
             // PaginatedList se encarga de ejecutar la consulta paginada
             var paginated = await PaginatedList<Cliente>.CreateAsync(query, pageNumber, pageSize);

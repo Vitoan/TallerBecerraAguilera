@@ -68,11 +68,10 @@ namespace TallerBecerraAguilera.Controllers
             ViewBag.FechaDesde = fechaDesde;
             ViewBag.FechaHasta = fechaHasta;
             ViewBag.ProveedorId = proveedorId;
+            ViewBag.ProveedorNombre = proveedorId.HasValue
+                ? (await _proveedorRepo.GetByIdAsync(proveedorId.Value))?.Nombre
+                : null;
             ViewBag.Estado = estado;
-
-            ViewBag.Proveedor = (await _proveedorRepo.GetAllAsync())
-                .OrderBy(p => p.Nombre)
-                .ToList();
 
             return View(paginated);
         }
@@ -88,26 +87,18 @@ namespace TallerBecerraAguilera.Controllers
 
         public async Task<IActionResult> Create()
         {
-            ViewBag.ProveedorId = new SelectList(await _proveedorRepo.GetAllAsync(), "Id", "Nombre");
-
-            // Asegúrate de que el usuario esté autenticado para evitar error aquí
             var claimId = User.FindFirst("Id");
             if (claimId == null) return RedirectToAction("Login", "Usuario");
 
             var usuarioId = int.Parse(claimId.Value);
             var empleado = await _empleadoRepo.GetByUsuarioIdAsync(usuarioId);
 
-            if (User.IsInRole("Administrador"))
+            if (!User.IsInRole("Administrador"))
             {
-                ViewBag.EmpleadoId = new SelectList(await _empleadoRepo.GetAllAsync(), "Id", "NombreCompleto");
-            }
-            else if (empleado != null)
-            {
+                if (empleado == null)
+                    return BadRequest("No existe un empleado asociado a este usuario.");
+
                 ViewBag.EmpleadoId = empleado.Id;
-            }
-            else
-            {
-                return BadRequest("No existe un empleado asociado a este usuario.");
             }
 
             return View();
@@ -133,11 +124,7 @@ namespace TallerBecerraAguilera.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.ProveedorId = new SelectList(await _proveedorRepo.GetAllAsync(), "Id", "Nombre");
-
-                if (User.IsInRole("Administrador"))
-                    ViewBag.EmpleadoId = new SelectList(await _empleadoRepo.GetAllAsync(), "Id", "NombreCompleto");
-                else
+                if (!User.IsInRole("Administrador"))
                     ViewBag.EmpleadoId = empleado?.Id;
 
                 return View(pedido);
@@ -156,10 +143,6 @@ namespace TallerBecerraAguilera.Controllers
             var pedido = await _repo.GetByIdAsync(id);
             if (pedido == null) return NotFound();
 
-            ViewBag.ProveedorId = new SelectList(await _proveedorRepo.GetAllAsync(), "Id", "Nombre", pedido.ProveedorId);
-
-            ViewBag.EmpleadoId = new SelectList(await _empleadoRepo.GetAllAsync(), "Id", "NombreCompleto", pedido.EmpleadoId);
-            
             return View(pedido);
         }
 
@@ -172,10 +155,6 @@ namespace TallerBecerraAguilera.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.ProveedorId = new SelectList(await _proveedorRepo.GetAllAsync(), "Id", "Nombre", pedido.ProveedorId);
-
-                ViewBag.EmpleadoId = new SelectList(await _empleadoRepo.GetAllAsync(), "Id", "NombreCompleto", pedido.EmpleadoId);
-                
                 return View(pedido);
             }
 
@@ -194,13 +173,14 @@ namespace TallerBecerraAguilera.Controllers
             return RedirectToAction(nameof(Details), new { id = pedidoId });
         }
 
-        public async Task<IActionResult> GetProveedores(string? search)
+        public async Task<IActionResult> GetProveedores(string? term, string? search = null)
         {
+            var q = term ?? search;
             var query = _proveedorRepo.Query().AsNoTracking();
 
-            if (!string.IsNullOrWhiteSpace(search))
+            if (!string.IsNullOrWhiteSpace(q))
             {
-                var s = search.Trim().ToLower();
+                var s = q.Trim().ToLower();
                 query = query.Where(p => p.Nombre.ToLower().Contains(s));
             }
 
@@ -213,13 +193,14 @@ namespace TallerBecerraAguilera.Controllers
             return Json(new { results = filtered });
         }
 
-        public async Task<IActionResult> GetEmpleados(string? search)
+        public async Task<IActionResult> GetEmpleados(string? term, string? search = null)
         {
-            var query = _empleadoRepo.Query();
+            var q = term ?? search;
+            var query = _empleadoRepo.Query().AsNoTracking();
 
-            if (!string.IsNullOrWhiteSpace(search))
+            if (!string.IsNullOrWhiteSpace(q))
             {
-                var s = search.Trim().ToLower();
+                var s = q.Trim().ToLower();
                 query = query.Where(e =>
                     e.Nombre.ToLower().Contains(s) ||
                     e.Apellido.ToLower().Contains(s));

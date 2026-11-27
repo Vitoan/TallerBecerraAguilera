@@ -51,10 +51,32 @@ namespace TallerBecerraAguilera.Repositorios
             await _context.SaveChangesAsync();
         }
 
-        public async Task EditarAsync(OtHerramienta entidad)
+        public async Task<(bool ok, string mensaje)> PrestarHerramientaAsync(OtHerramienta entidad)
         {
-            _context.OtHerramienta.Update(entidad);
-            await _context.SaveChangesAsync();
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var herramienta = await _context.Herramienta
+                    .FirstOrDefaultAsync(h => h.Id == entidad.herramienta_id);
+
+                if (herramienta == null || herramienta.Estado != EstadoHerramienta.Disponible)
+                    return (false, "La herramienta ya no está disponible para préstamo.");
+
+                entidad.fecha_prestamo = DateTime.Now;
+                _context.OtHerramienta.Add(entidad);
+
+                herramienta.Estado = EstadoHerramienta.EnUso;
+                herramienta.Updated_at = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return (true, "Préstamo registrado correctamente.");
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return (false, "Ocurrió un error al registrar el préstamo.");
+            }
         }
 
         public async Task EliminarAsync(int id)

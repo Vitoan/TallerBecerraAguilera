@@ -9,7 +9,7 @@ namespace TallerBecerraAguilera.Repositorios
     {
         public IQueryable<Usuario> Query()
         {
-            return _context.Usuario.AsQueryable();
+            return _context.Usuario.AsNoTracking();
         }
 
         private readonly ApplicationDbContext _context;

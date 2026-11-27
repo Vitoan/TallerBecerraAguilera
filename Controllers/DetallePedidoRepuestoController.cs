@@ -35,6 +35,16 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DetallePedidoRepuesto item)
         {
+            var pedido = await _pedidoRepo.GetByIdAsync(item.pedido_id);
+            if (pedido == null)
+                return NotFound();
+
+            if (pedido.Estado != EstadoPedido.Pendiente)
+            {
+                TempData["Error"] = "No podés agregar repuestos a un pedido que ya no está pendiente.";
+                return RedirectToAction("Details", "PedidoRepuesto", new { id = item.pedido_id });
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(item);
@@ -45,9 +55,9 @@ namespace TallerBecerraAguilera.Controllers
                 await _repo.AddAsync(item);
                 TempData["Success"] = "Repuesto agregado al pedido correctamente.";
             }
-            catch (Exception)
+            catch (DbUpdateException)
             {
-                ModelState.AddModelError("", "Este repuesto ya está en el pedido. Edítalo o elimínalo primero.");
+                ModelState.AddModelError("", "Este repuesto ya está en el pedido o el registro relacionado no es válido.");
                 return View(item);
             }
 

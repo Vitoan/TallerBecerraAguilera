@@ -8,12 +8,10 @@ namespace TallerBecerraAguilera.Repositorios
     public class DetallePedidoRepuestoRepositorio : IDetallePedidoRepuestoRepositorio
     {
         private readonly ApplicationDbContext _context;
-        private readonly IRepuestoRepositorio _repuestoRepo;
 
-        public DetallePedidoRepuestoRepositorio(ApplicationDbContext context, IRepuestoRepositorio repuestoRepo)
+        public DetallePedidoRepuestoRepositorio(ApplicationDbContext context)
         {
             _context = context;
-            _repuestoRepo = repuestoRepo;
         }
 
         public async Task<IEnumerable<DetallePedidoRepuesto>> GetByPedidoIdAsync(int pedidoId)
@@ -41,19 +39,6 @@ namespace TallerBecerraAguilera.Repositorios
             {
                 _context.DetallePedidoRepuesto.Remove(item);
                 await _context.SaveChangesAsync();
-            }
-        }
-
-        public async Task RecibirRepuestoAsync(int pedidoId, int repuestoId, int cantidad)
-        {
-            var item = await _context.DetallePedidoRepuesto
-                .FirstOrDefaultAsync(p => p.pedido_id == pedidoId && p.repuesto_id == repuestoId);
-
-            if (item != null)
-            {
-                item.cantidad_recibida += cantidad;
-                await _context.SaveChangesAsync();
-                await _repuestoRepo.AumentarStockAsync(repuestoId, cantidad);
             }
         }
     }

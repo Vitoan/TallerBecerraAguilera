@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Repositorios.Interfaces;
@@ -30,18 +31,28 @@ namespace TallerBecerraAguilera.Controllers.Api
         // Authorization: Bearer <TOKEN>
         // -------------------------------------------------------------
         [HttpGet("stock")]
-        public async Task<IActionResult> GetStock()
+        public async Task<IActionResult> GetStock([FromQuery] int? page = null, [FromQuery] int pageSize = 50)
         {
-            var repuesto = await _repo.GetAllAsync();
+            IQueryable<Repuesto> query = _repo.Query()
+                .AsNoTracking()
+                .OrderBy(r => r.codigo);
 
-            var resultado = repuesto.Select(r => new {
+            if (page.HasValue)
+            {
+                var p = page.Value < 1 ? 1 : page.Value;
+                var ps = Math.Clamp(pageSize, 1, 200);
+                query = query.Skip((p - 1) * ps).Take(ps);
+            }
+
+            var resultado = await query.Select(r => new
+            {
                 Id = r.id,
                 Codigo = r.codigo,
                 Descripcion = r.descripcion,
                 Stock = r.cantidadStock,
                 Precio = r.precioUnitario,
-                Proveedor = r.Proveedor?.Nombre ?? "Sin proveedor"
-            });
+                Proveedor = r.Proveedor != null ? r.Proveedor.Nombre : "Sin proveedor"
+            }).ToListAsync();
 
             return Ok(resultado);
         }
@@ -137,12 +148,29 @@ namespace TallerBecerraAguilera.Controllers.Api
         // Header requerido:
         // Authorization: Bearer <TOKEN>
         // -------------------------------------------------------------
+        public sealed record CreateRepuestoRequest(
+            [Required, StringLength(50)] string Codigo,
+            [Required, StringLength(200)] string Descripcion,
+            [Range(0, 100000000)] decimal PrecioUnitario,
+            [Range(0, int.MaxValue)] int CantidadStock,
+            [Range(0, int.MaxValue)] int StockMinimo = 0,
+            int? ProveedorId = null);
+
         [HttpPost]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrador")]
-        public async Task<IActionResult> Create([FromBody] Repuesto repuesto)
+        public async Task<IActionResult> Create([FromBody] CreateRepuestoRequest request)
         {
-            if (repuesto == null)
-                return BadRequest("Datos inválidos");
+            var repuesto = new Repuesto
+            {
+                codigo = request.Codigo.Trim(),
+                descripcion = request.Descripcion.Trim(),
+                precioUnitario = request.PrecioUnitario,
+                cantidadStock = request.CantidadStock,
+                stockMinimo = request.StockMinimo,
+                proveedorId = request.ProveedorId,
+                created_at = DateTime.Now,
+                updated_at = DateTime.Now
+            };
 
             await _repo.AddAsync(repuesto);
 
