@@ -45,12 +45,6 @@ namespace TallerBecerraAguilera.Repositorios
                 .FirstOrDefaultAsync(o => o.id == id);
         }
 
-        public async Task CrearAsync(OtHerramienta entidad)
-        {
-            _context.OtHerramienta.Add(entidad);
-            await _context.SaveChangesAsync();
-        }
-
         public async Task<(bool ok, string mensaje)> PrestarHerramientaAsync(OtHerramienta entidad)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();

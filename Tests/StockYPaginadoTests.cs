@@ -1,5 +1,10 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using TallerBecerraAguilera.Controllers;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Helpers;
 using TallerBecerraAguilera.Models;
@@ -226,5 +231,84 @@ public class StockYPaginadoTests : IDisposable
         Assert.Equal(1, pagina.PageIndex);
         Assert.Equal(2, pagina.Count);
         Assert.Equal(2, pagina.TotalPages);
+    }
+
+    [Fact]
+    public async Task OrdenTrabajoDetails_OtroEmpleado_RetornaForbid_YDuenoRetornaView()
+    {
+        var (emp1, ot, _) = await SeedBasicoAsync();
+        var user1 = new Usuario { email = "emp1@test.com", password_hash = "x", rol = "Empleado" };
+        var user2 = new Usuario { email = "emp2@test.com", password_hash = "x", rol = "Empleado" };
+        _context.Usuario.AddRange(user1, user2);
+        await _context.SaveChangesAsync();
+
+        emp1.UsuarioId = user1.id;
+        var emp2 = new Empleado { Nombre = "Pedro", Apellido = "Lopez", Telefono = "444", UsuarioId = user2.id };
+        _context.Empleado.Add(emp2);
+        await _context.SaveChangesAsync();
+
+        var controller = new OrdenTrabajoController(new OrdenTrabajoRepositorio(_context));
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                {
+                    new Claim("Id", user2.id.ToString()),
+                    new Claim(ClaimTypes.Role, "Empleado")
+                }, "Test"))
+            }
+        };
+
+        var resAjeno = await controller.Details(ot.Id);
+        Assert.IsType<ForbidResult>(resAjeno);
+
+        controller.ControllerContext.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+        {
+            new Claim("Id", user1.id.ToString()),
+            new Claim(ClaimTypes.Role, "Empleado")
+        }, "Test"));
+
+        var resDueno = await controller.Details(ot.Id);
+        Assert.IsType<ViewResult>(resDueno);
+    }
+
+    [Fact]
+    public async Task DetallePedidoCreate_PedidoRecibido_RechazaYNoInserta()
+    {
+        var (emp, _, rep) = await SeedBasicoAsync();
+        var pedido = new PedidoRepuesto
+        {
+            ProveedorId = rep.proveedorId!.Value,
+            EmpleadoId = emp.Id,
+            Estado = EstadoPedido.Recibido
+        };
+        _context.PedidoRepuesto.Add(pedido);
+        await _context.SaveChangesAsync();
+
+        var controller = new DetallePedidoRepuestoController(
+            new DetallePedidoRepuestoRepositorio(_context),
+            new PedidoRepuestoRepositorio(_context),
+            new RepuestoRepositorio(_context))
+        {
+            TempData = new TempDataDictionary(new DefaultHttpContext(), new NoOpTempDataProvider())
+        };
+
+        var res = await controller.Create(new DetallePedidoRepuesto
+        {
+            pedido_id = pedido.Id,
+            repuesto_id = rep.id,
+            cantidad_solicitada = 3
+        });
+
+        Assert.IsType<RedirectToActionResult>(res);
+        Assert.NotNull(controller.TempData["Error"]);
+        Assert.Empty(await _context.DetallePedidoRepuesto.Where(d => d.pedido_id == pedido.Id).ToListAsync());
+    }
+
+    private sealed class NoOpTempDataProvider : ITempDataProvider
+    {
+        public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
+        public void SaveTempData(HttpContext context, IDictionary<string, object> values) { }
     }
 }

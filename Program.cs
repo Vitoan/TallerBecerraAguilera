@@ -59,7 +59,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         var secret = configuration["TokenAuthentication:SecretKey"];
         if (string.IsNullOrEmpty(secret))
-            throw new Exception("Falta configurar 'TokenAuthentication:SecretKey' en appsettings.json");
+            throw new Exception("Falta configurar 'TokenAuthentication:SecretKey' (usá dotnet user-secrets o la variable de entorno TokenAuthentication__SecretKey).");
 
         options.TokenValidationParameters = new TokenValidationParameters
         {

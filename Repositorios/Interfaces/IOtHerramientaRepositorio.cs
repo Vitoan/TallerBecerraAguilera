@@ -11,7 +11,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         IQueryable<OtHerramienta> Query();
         Task<List<OtHerramienta>> ObtenerPorOTAsync(int otId);
         Task<OtHerramienta?> ObtenerPorIdAsync(int id);
-        Task CrearAsync(OtHerramienta entidad);
         Task<(bool ok, string mensaje)> PrestarHerramientaAsync(OtHerramienta entidad);
         Task EliminarAsync(int id);
         Task<List<OtHerramienta>> ObtenerPorEmpleado(int empleadoId);

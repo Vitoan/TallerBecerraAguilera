@@ -96,20 +96,12 @@ cd TallerBecerraAguilera
 1. Iniciar el servicio **MySQL**.
 2. Importar el archivo `Database/taller_mecanico_db.sql` (crea el esquema `taller_mecanico_db`, sus 13 tablas, claves foráneas y datos iniciales de demostración).
 
-### 3. Configurar `appsettings.json`
-Ajustar credenciales de MySQL o parámetros JWT si tu entorno difiere de los valores locales por defecto:
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=taller_mecanico_db;User=root;Password=;Port=3306;"
-  },
-  "TokenAuthentication": {
-    "SecretKey": "EstaEsUnaClaveSuperSeguraDe32Chars!",
-    "Issuer": "MiTaller",
-    "Audience": "MiTallerUsuarios"
-  }
-}
+### 3. Configurar conexión y clave JWT (`user-secrets`)
+Ajustá `ConnectionStrings:DefaultConnection` en `appsettings.json` si tu MySQL difiere del valor local por defecto, y definí la clave de firma JWT (mínimo 32 caracteres) sin commitearla al repositorio:
+```bash
+dotnet user-secrets set "TokenAuthentication:SecretKey" "TuClaveSecretaDeAlMenos32Caracteres!"
 ```
+*(En despliegues productivos podés definirla mediante la variable de entorno `TokenAuthentication__SecretKey`).*
 
 ### 4. Iniciar la aplicación
 ```bash
