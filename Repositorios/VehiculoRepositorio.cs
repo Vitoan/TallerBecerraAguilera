@@ -22,14 +22,6 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        // Obtener todos los vehículos con el cliente asociado
-        public async Task<IEnumerable<Vehiculo>> GetAllAsync()
-        {
-            return await _context.Vehiculo
-                .Include(v => v.Cliente)
-                .ToListAsync();
-        }
-
         // Obtener un vehículo por ID
         public async Task<Vehiculo?> GetByIdAsync(int id)
         {

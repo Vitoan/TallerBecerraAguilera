@@ -10,7 +10,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     {
         IQueryable<OrdenTrabajo> Query();
         Task<Empleado?> GetEmpleadoByUserIdAsync(int usuarioId);
-        Task<List<OrdenTrabajo>> GetAllAsync();
         Task<OrdenTrabajo?> GetByIdAsync(int id);
         Task AddAsync(OrdenTrabajo ot);
         Task UpdateAsync(OrdenTrabajo ot);

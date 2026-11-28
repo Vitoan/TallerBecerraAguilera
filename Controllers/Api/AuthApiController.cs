@@ -53,6 +53,7 @@ namespace TallerBecerraAguilera.Controllers.Api
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, user.id.ToString()),
+                new Claim(ClaimTypes.Name, user.email),
                 new Claim(ClaimTypes.Email, user.email),
                 new Claim(ClaimTypes.Role, user.rol),
                 new Claim("Id", user.id.ToString())

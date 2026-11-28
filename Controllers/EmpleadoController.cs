@@ -57,12 +57,19 @@ namespace TallerBecerraAguilera.Controllers
         public async Task<IActionResult> Edit(int id, Empleado empleado)
         {
             if (id != empleado.Id) return BadRequest();
-            if (ModelState.IsValid)
-            {
-                await _repo.UpdateAsync(empleado);
-                return RedirectToAction(nameof(Index));
-            }
-            return View(empleado);
+            if (!ModelState.IsValid) return View(empleado);
+
+            var existente = await _repo.GetByIdAsync(id);
+            if (existente == null) return NotFound();
+
+            existente.Nombre = empleado.Nombre;
+            existente.Apellido = empleado.Apellido;
+            existente.Dni = empleado.Dni;
+            existente.Telefono = empleado.Telefono;
+            existente.Updated_at = DateTime.Now;
+
+            await _repo.UpdateAsync(existente);
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Delete(int id)

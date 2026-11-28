@@ -9,7 +9,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     public interface IUsuarioRepositorio
     {
         IQueryable<Usuario> Query();
-        Task<List<Usuario>> ObtenerTodos();
         Task<Usuario?> ObtenerPorEmail(string email);
         Task<Usuario?> ObtenerPorId(int id);
         Task Crear(Usuario user);

@@ -87,6 +87,15 @@ namespace TallerBecerraAguilera.Controllers
             var repuesto = await _repuestosRepo.GetByIdAsync(modelo.repuesto_id);
             if (repuesto == null) return NotFound();
 
+            var ots = await _otRepo.ObtenerPorEmpleadoYEstadoAsync(
+                empleado.Id,
+                EstadoOrden.EnReparacion);
+
+            if (!ots.Any(o => o.Id == modelo.ot_id))
+            {
+                ModelState.AddModelError("ot_id", "Debe seleccionar una Orden de Trabajo propia en reparación.");
+            }
+
             //Validación de stock CLARA
             if (modelo.cantidad_usada > repuesto.cantidadStock)
             {
@@ -98,10 +107,6 @@ namespace TallerBecerraAguilera.Controllers
 
             if (!ModelState.IsValid)
             {
-                var ots = await _otRepo.ObtenerPorEmpleadoYEstadoAsync(
-                    empleado.Id,
-                    EstadoOrden.EnReparacion);
-
                 ViewBag.OTs = ots.Select(o => new SelectListItem
                 {
                     Value = o.Id.ToString(),
@@ -122,10 +127,6 @@ namespace TallerBecerraAguilera.Controllers
             {
                 ModelState.AddModelError("", mensaje);
                 modelo.Repuesto = repuesto;
-
-                var ots = await _otRepo.ObtenerPorEmpleadoYEstadoAsync(
-                    empleado.Id,
-                    EstadoOrden.EnReparacion);
 
                 ViewBag.OTs = ots.Select(o => new SelectListItem
                 {

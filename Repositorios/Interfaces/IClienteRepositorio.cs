@@ -10,7 +10,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     {
         IQueryable<Cliente> Query();
         Task<List<Cliente>> BuscarPorTerminoAsync(string term);
-        Task<List<Cliente>> GetAllAsync();
         Task<Cliente?> GetByIdAsync(int id);
         Task<Cliente?> GetByDniAsync(string dni);
         Task<bool> ExistsAsync(int id);

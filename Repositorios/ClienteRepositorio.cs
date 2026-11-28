@@ -37,12 +37,6 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        // Obtener todos los cliente (LISTAR)
-        public async Task<List<Cliente>> GetAllAsync()
-        {
-            return await _context.Cliente.ToListAsync();
-        }
-
         // Obtener un cliente por ID (INCLUYE VEHÍCULOS para la vista Details)
         public async Task<Cliente?> GetByIdAsync(int id)
         {

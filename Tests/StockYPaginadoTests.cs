@@ -306,6 +306,148 @@ public class StockYPaginadoTests : IDisposable
         Assert.Empty(await _context.DetallePedidoRepuesto.Where(d => d.pedido_id == pedido.Id).ToListAsync());
     }
 
+    [Fact]
+    public async Task EmpleadoEdit_PreservaUsuarioIdYCreatedAt()
+    {
+        var user = new Usuario { email = "mec@test.com", password_hash = "x", rol = "Empleado" };
+        _context.Usuario.Add(user);
+        await _context.SaveChangesAsync();
+
+        var fechaOriginal = new DateTime(2025, 1, 15, 10, 0, 0);
+        var emp = new Empleado
+        {
+            Nombre = "Carlos",
+            Apellido = "Gomez",
+            Dni = "30111222",
+            Telefono = "111",
+            UsuarioId = user.id,
+            Created_at = fechaOriginal
+        };
+        _context.Empleado.Add(emp);
+        await _context.SaveChangesAsync();
+
+        var controller = new EmpleadoController(new EmpleadoRepositorio(_context));
+        var res = await controller.Edit(emp.Id, new Empleado
+        {
+            Id = emp.Id,
+            Nombre = "Carlos",
+            Apellido = "Gomez",
+            Dni = "30111222",
+            Telefono = "999",
+            UsuarioId = null // la vista Edit no envía UsuarioId
+        });
+
+        Assert.IsType<RedirectToActionResult>(res);
+        var dbEmp = await _context.Empleado.FindAsync(emp.Id);
+        Assert.Equal("999", dbEmp!.Telefono);
+        Assert.Equal(user.id, dbEmp.UsuarioId);
+        Assert.Equal(fechaOriginal, dbEmp.Created_at);
+    }
+
+    [Fact]
+    public async Task OtRepuestoUsar_OtAjenaOCerrada_RechazaSinDescontarStock()
+    {
+        var (emp1, ot1, rep) = await SeedBasicoAsync(stockInicial: 10);
+        var user1 = new Usuario { email = "m1@test.com", password_hash = "x", rol = "Empleado" };
+        var user2 = new Usuario { email = "m2@test.com", password_hash = "x", rol = "Empleado" };
+        _context.Usuario.AddRange(user1, user2);
+        await _context.SaveChangesAsync();
+
+        emp1.UsuarioId = user1.id;
+        var emp2 = new Empleado { Nombre = "Pedro", Apellido = "Lopez", Telefono = "444", UsuarioId = user2.id };
+        _context.Empleado.Add(emp2);
+        await _context.SaveChangesAsync();
+
+        var controller = new OtRepuestoController(
+            new OtRepuestoRepositorio(_context),
+            new RepuestoRepositorio(_context),
+            new OrdenTrabajoRepositorio(_context))
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                    {
+                        new Claim("Id", user2.id.ToString()),
+                        new Claim(ClaimTypes.Role, "Empleado")
+                    }, "Test"))
+                }
+            }
+        };
+
+        // emp2 intenta imputar repuesto en ot1 (de emp1)
+        var resAjena = await controller.Usar(new OtRepuesto
+        {
+            ot_id = ot1.Id,
+            repuesto_id = rep.id,
+            cantidad_usada = 2
+        });
+
+        Assert.IsType<ViewResult>(resAjena);
+        Assert.False(controller.ModelState.IsValid);
+        Assert.Equal(10, (await _context.Repuesto.FindAsync(rep.id))!.cantidadStock);
+    }
+
+    [Fact]
+    public async Task PedidoRepuestoEdit_PreservaFechaYEstado_YRechazaSiNoPendiente()
+    {
+        var (emp, _, rep) = await SeedBasicoAsync(stockInicial: 5);
+        var prov2 = new Proveedor { Nombre = "Otro Prov", Telefono = "555", Contacto = "Ana" };
+        _context.Proveedor.Add(prov2);
+        await _context.SaveChangesAsync();
+
+        var fechaOriginal = new DateTime(2025, 3, 10, 9, 30, 0);
+        var pedido = new PedidoRepuesto
+        {
+            ProveedorId = rep.proveedorId!.Value,
+            EmpleadoId = emp.Id,
+            Fecha = fechaOriginal,
+            Estado = EstadoPedido.Pendiente
+        };
+        _context.PedidoRepuesto.Add(pedido);
+        await _context.SaveChangesAsync();
+
+        var controller = new PedidoRepuestoController(
+            new PedidoRepuestoRepositorio(_context),
+            new ProveedorRepositorio(_context),
+            new EmpleadoRepositorio(_context))
+        {
+            TempData = new TempDataDictionary(new DefaultHttpContext(), new NoOpTempDataProvider())
+        };
+
+        // Intenta cambiar proveedor e inyectar Estado=Recibido y Fecha nueva por POST Edit
+        var resEdit = await controller.Edit(pedido.Id, new PedidoRepuesto
+        {
+            Id = pedido.Id,
+            ProveedorId = prov2.Id,
+            EmpleadoId = emp.Id,
+            Fecha = DateTime.Now.AddDays(5),
+            Estado = EstadoPedido.Recibido
+        });
+
+        Assert.IsType<RedirectToActionResult>(resEdit);
+        var dbPedido = await _context.PedidoRepuesto.FindAsync(pedido.Id);
+        Assert.Equal(prov2.Id, dbPedido!.ProveedorId);
+        Assert.Equal(EstadoPedido.Pendiente, dbPedido.Estado);
+        Assert.Equal(fechaOriginal, dbPedido.Fecha);
+
+        // Si el pedido ya está Recibido, POST Edit lo rechaza
+        dbPedido.Estado = EstadoPedido.Recibido;
+        await _context.SaveChangesAsync();
+
+        var resCerrado = await controller.Edit(pedido.Id, new PedidoRepuesto
+        {
+            Id = pedido.Id,
+            ProveedorId = rep.proveedorId!.Value,
+            EmpleadoId = emp.Id
+        });
+
+        Assert.IsType<RedirectToActionResult>(resCerrado);
+        Assert.NotNull(controller.TempData["Error"]);
+        Assert.Equal(prov2.Id, (await _context.PedidoRepuesto.FindAsync(pedido.Id))!.ProveedorId);
+    }
+
     private sealed class NoOpTempDataProvider : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();

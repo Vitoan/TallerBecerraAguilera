@@ -8,7 +8,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
 {
     public interface IPedidoRepuestoRepositorio
     {
-        Task<IEnumerable<PedidoRepuesto>> GetAllAsync();
         Task<PedidoRepuesto?> GetByIdAsync(int id);
         Task<int> AddAsync(PedidoRepuesto pedido);
         Task UpdateAsync(PedidoRepuesto pedido);

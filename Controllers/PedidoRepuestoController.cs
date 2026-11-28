@@ -142,6 +142,12 @@ namespace TallerBecerraAguilera.Controllers
             var pedido = await _repo.GetByIdAsync(id);
             if (pedido == null) return NotFound();
 
+            if (pedido.Estado != EstadoPedido.Pendiente)
+            {
+                TempData["Error"] = "Solo se pueden editar pedidos en estado Pendiente.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
             return View(pedido);
         }
 
@@ -152,12 +158,25 @@ namespace TallerBecerraAguilera.Controllers
         {
             if (id != pedido.Id) return NotFound();
 
+            var existente = await _repo.GetByIdAsync(id);
+            if (existente == null) return NotFound();
+
+            if (existente.Estado != EstadoPedido.Pendiente)
+            {
+                TempData["Error"] = "Solo se pueden editar pedidos en estado Pendiente.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(pedido);
             }
 
-            await _repo.UpdateAsync(pedido);
+            existente.ProveedorId = pedido.ProveedorId;
+            existente.EmpleadoId = pedido.EmpleadoId;
+            existente.Updated_at = DateTime.Now;
+
+            await _repo.UpdateAsync(existente);
             return RedirectToAction(nameof(Index));
         }
 

@@ -14,11 +14,6 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<IEnumerable<PedidoRepuesto>> GetAllAsync()
-        {
-            return await _context.PedidoRepuesto.ToListAsync();
-        }
-
         public async Task<PedidoRepuesto?> GetByIdAsync(int id)
         {
             return await _context.PedidoRepuesto

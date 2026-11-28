@@ -24,8 +24,18 @@ namespace TallerBecerraAguilera.Controllers
         }
 
         // GET: Formulario para agregar repuesto al pedido
-        public IActionResult Create(int pedidoId)
+        public async Task<IActionResult> Create(int pedidoId)
         {
+            var pedido = await _pedidoRepo.GetByIdAsync(pedidoId);
+            if (pedido == null)
+                return NotFound();
+
+            if (pedido.Estado != EstadoPedido.Pendiente)
+            {
+                TempData["Error"] = "No podés agregar repuestos a un pedido que ya no está pendiente.";
+                return RedirectToAction("Details", "PedidoRepuesto", new { id = pedidoId });
+            }
+
             var modelo = new DetallePedidoRepuesto { pedido_id = pedidoId };
             return View(modelo);
         }

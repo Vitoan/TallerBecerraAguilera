@@ -9,7 +9,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     public interface IOtRepuestoRepositorio
     {
         IQueryable<OtRepuesto> Query();
-        Task<List<OtRepuesto>> ObtenerTodosAsync();
         Task<List<OtRepuesto>> ObtenerPorOTAsync(int otId);
         Task<(bool ok, string mensaje)> UsarRepuestoAsync(
             int otId,

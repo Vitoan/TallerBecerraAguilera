@@ -26,13 +26,6 @@ namespace TallerBecerraAguilera.Repositorios
                 .Include(x => x.Empleado);
         }
 
-        public async Task<List<OtRepuesto>> ObtenerTodosAsync()
-        {
-            return await Query()
-                .OrderByDescending(x => x.id)
-                .ToListAsync();
-        }
-
         public async Task<List<OtRepuesto>> ObtenerPorOTAsync(int otId)
         {
             return await Query()

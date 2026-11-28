@@ -9,7 +9,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     public interface IEmpleadoRepositorio
     {
         IQueryable<Empleado> Query();
-        Task<IEnumerable<Empleado>> GetAllAsync();
         Task<Empleado?> GetByIdAsync(int id);
         Task<Empleado?> GetByUsuarioIdAsync(int usuarioId);
         Task AddAsync(Empleado empleado);

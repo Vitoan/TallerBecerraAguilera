@@ -9,7 +9,6 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
     public interface IRepuestoRepositorio
     {
         IQueryable<Repuesto> Query();
-        Task<IEnumerable<Repuesto>> GetAllAsync();
         Task<Repuesto?> GetByIdAsync(int id);
         Task AddAsync(Repuesto repuesto);
         Task UpdateAsync(Repuesto repuesto);

@@ -19,11 +19,6 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<List<Usuario>> ObtenerTodos()
-        {
-            return await _context.Usuario.ToListAsync();
-        }
-
         public async Task<Usuario?> ObtenerPorEmail(string email)
         {
             return await _context.Usuario.FirstOrDefaultAsync(u => u.email == email);

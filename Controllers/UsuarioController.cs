@@ -231,6 +231,12 @@ public class UsuarioController : Controller
         var user = await _repo.ObtenerPorId(id);
         if (user == null) return NotFound();
 
+        if (string.IsNullOrWhiteSpace(nuevaClave))
+        {
+            ModelState.AddModelError("nuevaClave", "La nueva contraseña es obligatoria.");
+            return View(user);
+        }
+
         user.password_hash = _hasher.HashPassword(user, nuevaClave);
         await _repo.Actualizar(user);
         return RedirectToAction("Index");

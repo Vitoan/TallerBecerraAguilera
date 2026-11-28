@@ -33,16 +33,6 @@ namespace TallerBecerraAguilera.Repositorios
             _context = context;
         }
 
-        public async Task<List<OrdenTrabajo>> GetAllAsync()
-        {
-            return await _context.OrdenTrabajo
-                .Include(o => o.Vehiculo)
-                    .ThenInclude(v => v!.Cliente)
-                .Include(o => o.Empleado)
-                .OrderByDescending(o => o.FechaIngreso)
-                .ToListAsync();
-        }
-
         public async Task<OrdenTrabajo?> GetByIdAsync(int id)
         {
             return await _context.OrdenTrabajo
