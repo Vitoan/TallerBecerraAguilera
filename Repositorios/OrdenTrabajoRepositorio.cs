@@ -119,11 +119,6 @@ namespace TallerBecerraAguilera.Repositorios
             return await query.OrderBy(e => e.Apellido).ThenBy(e => e.Nombre).Take(20).ToListAsync();
         }
 
-        public async Task<int> GetCountByEstadoAsync(EstadoOrden estado)
-        {
-            return await _context.OrdenTrabajo.CountAsync(o => o.Estado == estado);
-        }
-
         public async Task<int> GetStockCriticoCountAsync()
         {
             return await _context.Repuesto
