@@ -459,6 +459,9 @@ namespace TallerBecerraAguilera.Migrations
 
                     b.HasKey("id");
 
+                    b.HasIndex("email")
+                        .IsUnique();
+
                     b.ToTable("usuario", (string)null);
                 });
 
