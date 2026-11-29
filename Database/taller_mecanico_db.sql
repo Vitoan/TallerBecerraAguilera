@@ -4,6 +4,8 @@
 -- Alineada 100% con ApplicationDbContext y Migration 20260708184210_InitialRefactor
 -- =========================================================================
 
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS `taller_mecanico_db`;
 CREATE DATABASE `taller_mecanico_db`
   CHARACTER SET utf8mb4
@@ -21,7 +23,8 @@ CREATE TABLE `__efmigrationshistory` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `__efmigrationshistory` (`MigrationId`, `ProductVersion`) VALUES
-('20260708184210_InitialRefactor', '8.0.17');
+('20260708184210_InitialRefactor', '8.0.17'),
+('20261129161657_UniqueUsuarioEmail', '8.0.17');
 
 -- -------------------------------------------------------------------------
 -- 1. Tabla: usuario

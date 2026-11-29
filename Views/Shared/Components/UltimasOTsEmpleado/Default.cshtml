@@ -3,10 +3,11 @@
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
 
     <!-- Header -->
-    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-        <h3 class="font-bold text-gray-800">
-            📋 Últimas Órdenes de Trabajo
+    <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
+        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+            <i class="bi bi-list-task text-primary"></i> Mis órdenes recientes
         </h3>
+        <a asp-controller="OrdenTrabajo" asp-action="MisOTs" class="text-sm text-primary hover:underline">Ver todas</a>
     </div>
 
     <!-- Body -->
@@ -22,12 +23,12 @@
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
                     <tr>
-                        <th class="px-6 py-3">OT #</th>
-                        <th class="px-6 py-3">Vehículo</th>
-                        <th class="px-6 py-3">Falla</th>
-                        <th class="px-6 py-3">Ingreso</th>
-                        <th class="px-6 py-3">Estado</th>
-                        <th class="px-6 py-3">Asignado</th>
+                        <th class="px-4 py-3 whitespace-nowrap">OT #</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Vehículo</th>
+                        <th class="px-4 py-3">Falla</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Ingreso</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Estado</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Asignado</th>
                     </tr>
                 </thead>
 
@@ -35,29 +36,29 @@
                     @foreach (var ot in Model)
                     {
                         <tr class="hover:bg-gray-50 transition">
-                            <td class="px-6 py-4 font-medium text-gray-800">
-                                #@ot.Id
+                            <td class="px-4 py-3 whitespace-nowrap font-medium text-gray-800">
+                                <a asp-controller="OrdenTrabajo" asp-action="Details" asp-route-id="@ot.Id" class="text-indigo-600 font-bold hover:underline">#@ot.Id</a>
                             </td>
 
-                            <td class="px-6 py-4 text-gray-700">
+                            <td class="px-4 py-3 whitespace-nowrap text-gray-700">
                                 @ot.Patente
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600 max-w-xs truncate">
+                            <td class="px-4 py-3 text-gray-600 max-w-[200px] truncate" title="@ot.DescripcionFalla">
                                 @ot.DescripcionFalla
                             </td>
 
-                            <td class="px-6 py-4 text-gray-500">
+                            <td class="px-4 py-3 whitespace-nowrap text-gray-500">
                                 @ot.FechaIngreso.ToString("dd/MM/yyyy")
                             </td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 <span class="px-2 py-1 text-xs rounded-full font-semibold @GetBadgeClass(ot.Estado ?? "Desconocido")">
-                                    @ot.Estado
+                                    @FormatEstado(ot.Estado)
                                 </span>
                             </td>
 
-                            <td class="px-6 py-4 text-gray-600">
+                            <td class="px-4 py-3 whitespace-nowrap text-gray-600">
                                 @ot.EmpleadoAsignado
                             </td>
                         </tr>
@@ -69,6 +70,12 @@
 </div>
 
 @functions {
+    string FormatEstado(string? estado) => estado switch
+    {
+        "EnReparacion" => "En Reparación",
+        _ => estado ?? "Desconocido"
+    };
+
     string GetBadgeClass(string estado)
     {
         return estado switch

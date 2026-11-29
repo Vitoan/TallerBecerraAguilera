@@ -1,12 +1,12 @@
 @model List<TallerBecerraAguilera.Models.OtHerramienta>
 
 @{
-    ViewData["Title"] = "Mis Herramienta";
+    ViewData["Title"] = "Mis Herramientas";
 }
 
-<div class="container mx-auto px-4 py-8">
+<div class="container mx-auto px-1 sm:px-4 py-4 sm:py-6">
 
-    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div class="flex items-center gap-4">
             <div class="p-3 bg-indigo-100 rounded-full text-indigo-600 shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -14,8 +14,8 @@
                 </svg>
             </div>
             <div>
-                <h1 class="text-3xl font-bold text-indigo-800">Mis Herramienta Prestadas</h1>
-                <p class="text-gray-500 mt-1">Listado de herramienta actualmente en tu poder.</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-indigo-800">Mis Herramientas Prestadas</h1>
+                <p class="text-gray-500 mt-1">Listado de herramientas actualmente en tu poder.</p>
             </div>
         </div>
     </div>
@@ -52,11 +52,11 @@
                 <table class="min-w-full leading-normal">
                     <thead>
                         <tr class="bg-indigo-50 border-b border-indigo-100 text-left">
-                            <th class="px-5 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider">Herramienta</th>
-                            <th class="px-5 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider">Código</th>
-                            <th class="px-5 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider">OT Vinculada</th>
-                            <th class="px-5 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider">Fecha Préstamo</th>
-                            <th class="px-5 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider text-center">Acción</th>
+                            <th class="px-3 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider">Herramienta</th>
+                            <th class="px-3 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider whitespace-nowrap">Código</th>
+                            <th class="px-3 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider whitespace-nowrap">OT</th>
+                            <th class="px-3 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider whitespace-nowrap">Fecha Préstamo</th>
+                            <th class="px-3 py-3 text-xs font-bold text-indigo-600 uppercase tracking-wider text-center whitespace-nowrap">Acción</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -64,23 +64,23 @@
                         {
                             <tr class="hover:bg-gray-50 transition duration-150 border-b border-gray-200 last:border-b-0">
                                 
-                                <td class="px-5 py-4 whitespace-nowrap">
-                                    <div class="font-bold text-gray-900 text-base">@item.Herramienta?.Nombre</div>
+                                <td class="px-3 py-3">
+                                    <div class="font-bold text-gray-900 text-sm">@item.Herramienta?.Nombre</div>
                                 </td>
 
-                                <td class="px-5 py-4 whitespace-nowrap">
+                                <td class="px-3 py-3 whitespace-nowrap">
                                     <span class="font-mono text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded border border-gray-200">
                                         @item.Herramienta?.Codigo
                                     </span>
                                 </td>
 
-                                <td class="px-5 py-4 whitespace-nowrap">
+                                <td class="px-3 py-3 whitespace-nowrap">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
                                         OT #@item.OrdenTrabajo?.Id
                                     </span>
                                 </td>
 
-                                <td class="px-5 py-4 whitespace-nowrap text-sm text-gray-600">
+                                <td class="px-3 py-3 whitespace-nowrap text-xs text-gray-600">
                                     <div class="flex items-center gap-1.5">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                                             <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
@@ -89,12 +89,12 @@
                                     </div>
                                 </td>
 
-                                <td class="px-5 py-4 whitespace-nowrap text-center">
+                                <td class="px-3 py-3 whitespace-nowrap text-center">
                                     <form asp-action="Devolver" method="post" class="inline-block">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@item.id" />
 
-                                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-bold py-2 px-4 rounded-lg shadow-md hover:shadow-lg transition duration-150 transform hover:-translate-y-0.5 flex items-center gap-2">
+                                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2 px-3 rounded-lg shadow-md hover:shadow-lg transition duration-150 transform hover:-translate-y-0.5 flex items-center gap-1.5">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
                                             </svg>

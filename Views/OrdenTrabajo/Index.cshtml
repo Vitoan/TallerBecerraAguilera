@@ -31,13 +31,14 @@
                     Estado
                 </label>
                 <select name="estado"
-                        class="w-full rounded-lg border-gray-300 shadow-sm text-sm">
+                        class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 shadow-sm text-sm">
                     <option value="">-- Todas --</option>
                     @foreach (EstadoOrden estado in Enum.GetValues(typeof(EstadoOrden)))
                     {
+                        var label = estado == EstadoOrden.EnReparacion ? "En Reparación" : estado.ToString();
                         <option value="@estado"
                                 selected="@(ViewBag.EstadoSeleccionado?.ToString() == estado.ToString())">
-                            @estado
+                            @label
                         </option>
                     }
                 </select>
@@ -52,7 +53,7 @@
                        name="empleado"
                        value="@ViewBag.Empleado"
                        placeholder="Nombre o apellido"
-                       class="w-full rounded-lg border-gray-300 shadow-sm text-sm" />
+                       class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 shadow-sm text-sm" />
             </div>
 
             <!-- PATENTE -->
@@ -63,7 +64,7 @@
                 <input type="text"
                        name="patente"
                        value="@ViewBag.Patente"
-                       class="w-full rounded-lg border-gray-300 shadow-sm text-sm" />
+                       class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 shadow-sm text-sm" />
             </div>
 
             <!-- FECHA DESDE -->
@@ -74,7 +75,7 @@
                 <input type="date"
                        name="fechaDesde"
                        value="@ViewBag.FechaDesde"
-                       class="w-full rounded-lg border-gray-300 shadow-sm text-sm" />
+                       class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 shadow-sm text-sm" />
             </div>
 
             <!-- FECHA HASTA -->
@@ -85,7 +86,7 @@
                 <input type="date"
                        name="fechaHasta"
                        value="@ViewBag.FechaHasta"
-                       class="w-full rounded-lg border-gray-300 shadow-sm text-sm" />
+                       class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 shadow-sm text-sm" />
             </div>
 
             <!-- BOTONES -->
@@ -110,12 +111,12 @@
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    <th class="px-6 py-4">OT #</th>
-                    <th class="px-6 py-4">Vehículo / Cliente</th>
-                    <th class="px-6 py-4">Empleado</th>
-                    <th class="px-6 py-4">Fecha</th>
-                    <th class="px-6 py-4 text-center">Estado</th>
-                    <th class="px-6 py-4 text-right">Acciones</th>
+                    <th class="px-3 py-3 whitespace-nowrap">OT #</th>
+                    <th class="px-3 py-3">Vehículo / Cliente</th>
+                    <th class="px-3 py-3">Empleado</th>
+                    <th class="px-3 py-3 whitespace-nowrap">Fecha</th>
+                    <th class="px-3 py-3 text-center whitespace-nowrap">Estado</th>
+                    <th class="px-3 py-3 text-right whitespace-nowrap">Acciones</th>
                 </tr>
             </thead>
 
@@ -123,38 +124,37 @@
                 @foreach (var item in Model)
                 {
                     <tr class="hover:bg-gray-50/50 transition group">
-                        <td class="px-6 py-4 font-mono text-sm text-primary font-bold">
+                        <td class="px-3 py-3 font-mono text-sm text-primary font-bold whitespace-nowrap">
                             #@item.Id
                         </td>
 
-                        <td class="px-6 py-4">
+                        <td class="px-3 py-3">
                             <div class="flex flex-col">
                                 <span class="font-bold text-gray-800 text-sm">@item.Vehiculo?.patente</span>
                                 <span class="text-xs text-gray-500">@item.Vehiculo?.Cliente?.NombreCompleto</span>
                             </div>
                         </td>
 
-                        <td class="px-6 py-4 text-sm text-gray-700">
+                        <td class="px-3 py-3 text-sm text-gray-700 whitespace-nowrap">
                             @(item.Empleado != null
                                 ? $"{item.Empleado.Nombre} {item.Empleado.Apellido}"
                                 : "—")
                         </td>
 
-                        <td class="px-6 py-4 text-sm text-gray-600">
+                        <td class="px-3 py-3 text-sm text-gray-600 whitespace-nowrap">
                             @item.FechaIngreso.ToString("dd/MM/yyyy")
                         </td>
 
-                        <td class="px-6 py-4 text-center">
+                        <td class="px-3 py-3 text-center whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                                   @GetBadgeClass(item.Estado)">
                                 @GetStatusIcon(item.Estado)
-                                @item.Estado
+                                @(item.Estado == EstadoOrden.EnReparacion ? "En Reparación" : item.Estado.ToString())
                             </span>
                         </td>
 
-                        <!-- 👇 ACCIONES COMO ANTES -->
-                        <td class="px-6 py-4 text-right">
-                            <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition">
+                        <td class="px-3 py-3 text-right whitespace-nowrap">
+                            <div class="flex justify-end gap-1.5">
                                 <a asp-action="Edit" asp-route-id="@item.Id"
                                    class="w-8 h-8 flex items-center justify-center rounded-lg
                                           bg-orange-50 text-orange-500 hover:bg-orange-100">

@@ -37,14 +37,14 @@
                 <label class="text-xs font-bold text-gray-600">Desde</label>
                 <input type="date" name="fechaDesde"
                        value="@(ViewBag.FechaDesde?.ToString("yyyy-MM-dd"))"
-                       class="w-full border rounded px-2 py-1 text-sm" />
+                       class="w-full h-[38px] border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white" />
             </div>
 
             <div>
                 <label class="text-xs font-bold text-gray-600">Hasta</label>
                 <input type="date" name="fechaHasta"
                        value="@(ViewBag.FechaHasta?.ToString("yyyy-MM-dd"))"
-                       class="w-full border rounded px-2 py-1 text-sm" />
+                       class="w-full h-[38px] border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white" />
             </div>
 
             <div>
@@ -60,7 +60,7 @@
 
             <div>
                 <label class="text-xs font-bold text-gray-600">Estado</label>
-                <select name="estado" class="w-full border rounded px-2 py-1 text-sm">
+                <select name="estado" class="w-full h-[38px] border border-gray-300 rounded px-2.5 py-1.5 text-sm bg-white">
                     <option value="">Todos</option>
                     <option value="Pendiente" selected="@(ViewBag.Estado == EstadoPedido.Pendiente)">Pendiente</option>
                     <option value="Recibido" selected="@(ViewBag.Estado == EstadoPedido.Recibido)">Recibido</option>
