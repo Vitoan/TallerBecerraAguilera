@@ -1,9 +1,11 @@
 using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using TallerBecerraAguilera.Controllers;
 using TallerBecerraAguilera.Data;
 using TallerBecerraAguilera.Helpers;
@@ -491,6 +493,30 @@ public class StockYPaginadoTests : IDisposable
 
         var badReq = Assert.IsType<BadRequestObjectResult>(res);
         Assert.Contains("Ya existe otro proveedor", badReq.Value?.ToString());
+    }
+
+    [Fact]
+    public async Task ReportesExportarCsv_RetornaCsvConEncabezadoYTotal()
+    {
+        var (emp, ot, rep) = await SeedBasicoAsync(stockInicial: 10);
+        ot.Estado = EstadoOrden.Entregada;
+        ot.HorasEstimadas = 2;
+        ot.FechaIngreso = DateTime.Now;
+        _context.OtRepuesto.Add(new OtRepuesto { ot_id = ot.Id, repuesto_id = rep.id, empleado_id = emp.Id, cantidad_usada = 1 });
+        await _context.SaveChangesAsync();
+
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Taller:PrecioHora"] = "15000" })
+            .Build();
+
+        var controller = new ReportesController(new OrdenTrabajoRepositorio(_context), config);
+        var result = await controller.ExportarCsv();
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal("text/csv; charset=utf-8", file.ContentType);
+        var csv = Encoding.UTF8.GetString(file.FileContents);
+        Assert.Contains("Mes;CantidadOTs;TotalEstimado", csv);
+        Assert.Contains("35000.00", csv); // 2 * 15000 + 1 * 5000
     }
 
     private sealed class NoOpTempDataProvider : ITempDataProvider

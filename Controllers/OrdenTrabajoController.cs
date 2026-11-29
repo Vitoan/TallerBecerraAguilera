@@ -8,17 +8,21 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using System.Security.Claims;
+using TallerBecerraAguilera.Hubs;
 
 namespace TallerBecerraAguilera.Controllers
 {
     public class OrdenTrabajoController : Controller
     {
         private readonly IOrdenTrabajoRepositorio _otRepositorio;
+        private readonly IHubContext<TallerHub>? _hubContext;
 
-        public OrdenTrabajoController(IOrdenTrabajoRepositorio otRepositorio)
+        public OrdenTrabajoController(IOrdenTrabajoRepositorio otRepositorio, IHubContext<TallerHub>? hubContext = null)
         {
             _otRepositorio = otRepositorio;
+            _hubContext = hubContext;
         }
 
         // ===========================
@@ -243,6 +247,18 @@ namespace TallerBecerraAguilera.Controllers
 
             ot.Estado = (EstadoOrden)nuevoEstado;
             await _otRepositorio.UpdateAsync(ot);
+
+            if (_hubContext != null)
+            {
+                var estadoTexto = ot.Estado == EstadoOrden.EnReparacion ? "En Reparación" : ot.Estado.ToString();
+                await _hubContext.Clients.Group(TallerHub.GrupoAdministradores).SendAsync("OtActualizada", new
+                {
+                    otId = ot.Id,
+                    patente = ot.Vehiculo?.patente ?? "",
+                    estado = estadoTexto,
+                    empleado = empleado.NombreCompleto
+                });
+            }
 
             TempData["Mensaje"] = $"Estado de OT #{ot.Id} actualizado a {ot.Estado}";
             return RedirectToAction(nameof(MisOTs));

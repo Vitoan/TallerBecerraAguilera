@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using TallerBecerraAguilera.Data;
+using TallerBecerraAguilera.Hubs;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Repositorios.Interfaces;
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySQL(builder.Configuration.GetConnectionString("DefaultConnection")!));
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();
 builder.Services.AddHttpContextAccessor();
 
 // 2. Inyección de Dependencias (Repositorios)
@@ -165,5 +167,6 @@ app.UseAuthorization();  // <- Importante: Verifica QUÉ puede hacer
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapHub<TallerHub>("/tallerHub");
 
 app.Run();

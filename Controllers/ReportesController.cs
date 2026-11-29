@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TallerBecerraAguilera.Repositorios.Interfaces;
@@ -56,6 +58,32 @@ namespace TallerBecerraAguilera.Controllers
             };
 
             return View(modelo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportarCsv()
+        {
+            decimal precioHora = _config.GetValue<decimal>("Taller:PrecioHora", 15000m);
+            var ordenes = await _otRepo.GetEntregadasDesdeAsync(DateTime.Now.AddMonths(-6));
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Mes;CantidadOTs;TotalEstimado");
+
+            var filas = ordenes
+                .GroupBy(o => new { o.FechaIngreso.Year, o.FechaIngreso.Month })
+                .OrderBy(g => g.Key.Year)
+                .ThenBy(g => g.Key.Month);
+
+            foreach (var g in filas)
+            {
+                var total = g.Sum(o =>
+                    (o.HorasEstimadas ?? 0) * precioHora +
+                    o.OtRepuesto.Sum(r => r.cantidad_usada * (r.Repuesto?.precioUnitario ?? 0)));
+                sb.AppendLine($"{g.Key.Month:D2}/{g.Key.Year};{g.Count()};{total.ToString("F2", CultureInfo.InvariantCulture)}");
+            }
+
+            var utf8Bom = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+            return File(utf8Bom, "text/csv; charset=utf-8", $"reporte-ingresos-{DateTime.Now:yyyyMMdd}.csv");
         }
     }
 }

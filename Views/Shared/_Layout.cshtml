@@ -205,9 +205,12 @@
                         <p class="text-sm font-bold text-gray-800 truncate">@User.Identity.Name</p>
                         <a href="@Url.Action("Perfil", "Usuario")" class="text-xs text-gray-500 hover:text-primary truncate block">Ver Perfil</a>
                     </div>
-                    <a href="@Url.Action("Logout", "Usuario")" title="Cerrar Sesión" class="text-gray-400 hover:text-red-500 transition-colors">
-                        <i class="bi bi-box-arrow-right text-xl"></i>
-                    </a>
+                    <form asp-controller="Usuario" asp-action="Logout" method="post" class="inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" title="Cerrar Sesión" aria-label="Cerrar Sesión" class="text-gray-400 hover:text-red-500 transition-colors bg-transparent border-0 p-0 cursor-pointer">
+                            <i class="bi bi-box-arrow-right text-xl"></i>
+                        </button>
+                    </form>
                 </div>
             }
             else
