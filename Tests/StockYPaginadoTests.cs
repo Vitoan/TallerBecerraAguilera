@@ -448,6 +448,51 @@ public class StockYPaginadoTests : IDisposable
         Assert.Equal(prov2.Id, (await _context.PedidoRepuesto.FindAsync(pedido.Id))!.ProveedorId);
     }
 
+    [Fact]
+    public async Task ClienteEdit_MismoDni_ActualizaSinErrorDeTracking()
+    {
+        var cliente = new Cliente { Nombre = "Juan", Apellido = "Perez", Dni = "20111222", Telefono = "111", Email = "j@test.com" };
+        _context.Cliente.Add(cliente);
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+
+        var controller = new ClienteController(new ClienteRepositorio(_context))
+        {
+            TempData = new TempDataDictionary(new DefaultHttpContext(), new NoOpTempDataProvider())
+        };
+
+        var res = await controller.Edit(cliente.Id, new Cliente
+        {
+            Id = cliente.Id,
+            Nombre = "Juan",
+            Apellido = "Perez",
+            Dni = "20111222",
+            Telefono = "999",
+            Email = "nuevo@test.com",
+            Created_at = cliente.Created_at
+        });
+
+        Assert.IsType<RedirectToActionResult>(res);
+        var dbCliente = await _context.Cliente.AsNoTracking().FirstAsync(c => c.Id == cliente.Id);
+        Assert.Equal("999", dbCliente.Telefono);
+        Assert.Equal("nuevo@test.com", dbCliente.Email);
+    }
+
+    [Fact]
+    public async Task ProveedorUpdate_NombreDuplicado_RetornaBadRequest()
+    {
+        var p1 = new Proveedor { Nombre = "Prov Uno", Telefono = "111", Contacto = "A" };
+        var p2 = new Proveedor { Nombre = "Prov Dos", Telefono = "222", Contacto = "B" };
+        _context.Proveedor.AddRange(p1, p2);
+        await _context.SaveChangesAsync();
+
+        var controller = new ProveedorController(new ProveedorRepositorio(_context));
+        var res = await controller.Update(new Proveedor { Id = p2.Id, Nombre = "Prov Uno", Telefono = "222", Contacto = "B" });
+
+        var badReq = Assert.IsType<BadRequestObjectResult>(res);
+        Assert.Contains("Ya existe otro proveedor", badReq.Value?.ToString());
+    }
+
     private sealed class NoOpTempDataProvider : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();

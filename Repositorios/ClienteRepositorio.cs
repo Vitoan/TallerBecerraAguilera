@@ -48,7 +48,7 @@ namespace TallerBecerraAguilera.Repositorios
         // Obtener por DNI (para validación de unicidad)
         public async Task<Cliente?> GetByDniAsync(string dni)
         {
-            return await _context.Cliente.FirstOrDefaultAsync(c => c.Dni == dni);
+            return await _context.Cliente.AsNoTracking().FirstOrDefaultAsync(c => c.Dni == dni);
         }
 
         // Comprobar existencia (para manejo de concurrencia en Edit)

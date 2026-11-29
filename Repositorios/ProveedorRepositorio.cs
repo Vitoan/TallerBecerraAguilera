@@ -58,6 +58,7 @@ namespace TallerBecerraAguilera.Repositorios
             existente.Contacto = proveedor.Contacto;
             existente.Telefono = proveedor.Telefono;
             existente.CondicionesCompra = proveedor.CondicionesCompra;
+            existente.Updated_at = DateTime.Now;
 
             await _context.SaveChangesAsync();
         }

@@ -55,6 +55,10 @@ namespace TallerBecerraAguilera.Controllers
             if (proveedor == null || proveedor.Id == 0 || string.IsNullOrWhiteSpace(proveedor.Nombre))
                 return BadRequest("Faltan datos del proveedor");
 
+            var existente = await _repo.GetByNameAsync(proveedor.Nombre);
+            if (existente != null && existente.Id != proveedor.Id)
+                return BadRequest("Ya existe otro proveedor con ese nombre");
+
             await _repo.UpdateAsync(proveedor); // Repositorio ya hace fetch y update seguro
             return Json(proveedor);
         }

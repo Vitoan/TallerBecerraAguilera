@@ -26,15 +26,14 @@ namespace TallerBecerraAguilera.Controllers
             if (User.IsInRole("Administrador"))
             {
                 // Dashboard de Admin
-                ViewBag.OrdenesPendientes = await _ordenTrabajoRepositorio.GetCountByEstadoAsync(EstadoOrden.Pendiente);
-                ViewBag.OrdenesEnReparacion = await _ordenTrabajoRepositorio.GetCountByEstadoAsync(EstadoOrden.EnReparacion);
+                var conteos = (await _ordenTrabajoRepositorio.GetConteoPorEstadoAsync())
+                    .ToDictionary(x => x.Estado, x => x.Cantidad);
+                ViewBag.OrdenesPendientes = conteos.GetValueOrDefault(EstadoOrden.Pendiente);
+                ViewBag.OrdenesEnReparacion = conteos.GetValueOrDefault(EstadoOrden.EnReparacion);
+                ViewBag.OrdenesFinalizadas = conteos.GetValueOrDefault(EstadoOrden.Finalizada)
+                                           + conteos.GetValueOrDefault(EstadoOrden.Entregada);
                 
-                var finalizadas = await _ordenTrabajoRepositorio.GetCountByEstadoAsync(EstadoOrden.Finalizada);
-                var entregadas = await _ordenTrabajoRepositorio.GetCountByEstadoAsync(EstadoOrden.Entregada);
-                ViewBag.OrdenesFinalizadas = finalizadas + entregadas;
-                
-                ViewBag.StockCritico = await _ordenTrabajoRepositorio.GetStockCriticoCountAsync(); 
-                //ViewBag.StockCritico = 0; // Valor por defecto si no tienes el método aún
+                ViewBag.StockCritico = await _ordenTrabajoRepositorio.GetStockCriticoCountAsync();
 
                 return View(); // Carga Views/Home/Index.cshtml
             }
