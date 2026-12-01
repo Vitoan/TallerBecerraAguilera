@@ -9,6 +9,7 @@ using TallerBecerraAguilera.Hubs;
 using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Repositorios.Interfaces;
+using TallerBecerraAguilera.Services;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,8 +38,9 @@ builder.Services.AddScoped<IImagenHerramientaRepositorio, ImagenHerramientaRepos
 builder.Services.AddScoped<IOtHerramientaRepositorio, OtHerramientaRepositorio>();
 builder.Services.AddScoped<IOtRepuestoRepositorio, OtRepuestoRepositorio>();
 
-// Servicio para Hashing de Contraseñas
+// Servicio para Hashing de Contraseñas y Datos de Demo
 builder.Services.AddScoped<PasswordHasher<Usuario>>();
+builder.Services.AddScoped<IDemoDataService, DemoDataService>();
 
 // 3. Configuración de Políticas de Autorización
 builder.Services.AddAuthorization(options =>

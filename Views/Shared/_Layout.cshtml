@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -162,6 +163,15 @@
                     <i class="bi bi-box-arrow-up-right mr-3 text-lg"></i>
                     <span>Uso de Repuestos</span>
                 </a>
+
+                @if (Configuration.GetValue<bool>("DemoMode:Enabled"))
+                {
+                    <p class="px-4 text-xs font-bold text-amber-500 uppercase tracking-wider mb-2 mt-6">Entorno Demo</p>
+                    <a href="@Url.Action("Index", "Demo")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController, "Demo")">
+                        <i class="bi bi-arrow-counterclockwise mr-3 text-lg text-amber-500"></i>
+                        <span>Resetear Demo</span>
+                    </a>
+                }
             }
 
             @if (User.IsInRole("Empleado"))

@@ -1,0 +1,142 @@
+@model TallerBecerraAguilera.Services.DemoSummary
+@{
+    ViewData["Title"] = "Entorno de Demo y Reseteo";
+}
+
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="bi bi-arrow-counterclockwise text-primary"></i>
+                Entorno de Demo
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Resumen actual de registros y reseteo seguro al estado inicial de defensa (solo entorno local).
+            </p>
+        </div>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+            <i class="bi bi-shield-exclamation mr-1"></i> DemoMode Activo
+        </span>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+            <i class="bi bi-check-circle-fill text-green-600"></i>
+            <span>@TempData["Mensaje"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill text-red-600"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <h2 class="text-base font-semibold text-gray-800 mb-4">Estado actual de la base de datos</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-sm">
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Usuarios</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Usuarios</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Empleados</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Empleados</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Clientes</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Clientes</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Vehículos</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Vehiculos</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Proveedores</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Proveedores</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Repuestos</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Repuestos</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Herramientas</p>
+                <p class="text-xl font-bold text-gray-800">@Model.Herramientas</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Imágenes Herram.</p>
+                <p class="text-xl font-bold text-gray-800">@Model.ImagenesHerramienta</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Órdenes Trabajo</p>
+                <p class="text-xl font-bold text-gray-800">@Model.OrdenesTrabajo</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Usos Repuesto</p>
+                <p class="text-xl font-bold text-gray-800">@Model.OtRepuestos</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Préstamos Herram.</p>
+                <p class="text-xl font-bold text-gray-800">@Model.OtHerramientas</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                <p class="text-xs text-gray-500">Pedidos / Detalles</p>
+                <p class="text-xl font-bold text-gray-800">@Model.PedidosRepuesto / @Model.DetallesPedidoRepuesto</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-red-200 p-6 space-y-4">
+        <div class="flex items-start gap-3">
+            <div class="bg-red-100 text-red-600 p-2 rounded-lg">
+                <i class="bi bi-exclamation-octagon-fill text-lg"></i>
+            </div>
+            <div>
+                <h2 class="text-base font-semibold text-red-800">Resetear datos de demo</h2>
+                <p class="text-sm text-gray-600 mt-1">
+                    Esta acción elimina todos los registros actuales, reinicia los contadores de ID, limpia archivos subidos
+                    (conservando <code>default.jpg</code>) y vuelve a sembrar el conjunto determinista de defensa.
+                </p>
+            </div>
+        </div>
+
+        <form asp-action="Reset" method="post" class="space-y-4 pt-2">
+            @Html.AntiForgeryToken()
+            <div>
+                <label for="confirmacion" class="block text-sm font-medium text-gray-700 mb-1">
+                    Escribí <span class="font-mono font-bold text-red-700">RESETEAR</span> para habilitar el botón:
+                </label>
+                <input id="confirmacion"
+                       name="confirmacion"
+                       type="text"
+                       autocomplete="off"
+                       placeholder="RESETEAR"
+                       class="w-full sm:w-72 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+            </div>
+
+            <button id="btnResetDemo"
+                    type="submit"
+                    disabled
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Resetear datos de demo
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById('confirmacion');
+            const btn = document.getElementById('btnResetDemo');
+            if (!input || !btn) return;
+            input.addEventListener('input', function () {
+                btn.disabled = input.value.trim() !== 'RESETEAR';
+            });
+        })();
+    </script>
+}

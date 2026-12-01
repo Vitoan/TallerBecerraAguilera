@@ -1,8 +1,18 @@
 {
   "info": {
-    "name": "Taller Mecánico API (JWT)",
-    "description": "Colección de pruebas para la Web API con autenticación JWT del Proyecto Final Taller Mecánico (TallerBecerraAguilera).",
+    "name": "Taller Mecánico API (JWT) — Suite Final",
+    "description": "Colección final de pruebas automatizadas para la Web API con autenticación JWT de TallerBecerraAguilera. Lista para ejecutarse de corrido con Postman Collection Runner: valida endpoints públicos, errores 400/401/403/404, login Admin y Empleado, paginado opcional y ciclo CRUD completo con limpieza automática.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
     {
@@ -11,29 +21,457 @@
       "type": "string"
     },
     {
+      "key": "admin_email",
+      "value": "admin@taller.com",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "Admin123!",
+      "type": "string"
+    },
+    {
+      "key": "empleado_email",
+      "value": "empleado@taller.com",
+      "type": "string"
+    },
+    {
+      "key": "empleado_password",
+      "value": "Mec123!",
+      "type": "string"
+    },
+    {
       "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jwt_empleado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "created_repuesto_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_codigo",
       "value": "",
       "type": "string"
     }
   ],
   "item": [
     {
-      "name": "1. Autenticación (JWT)",
+      "name": "1. Público y Seguridad sin Token",
+      "description": "Verifica disponibilidad pública y rechazo de accesos sin credenciales válidas.",
       "item": [
         {
-          "name": "POST Login (Admin - Guarda Token Automático)",
+          "name": "GET Test Público (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.collectionVariables.set('jwt_token', jsonData.token);",
-                  "    pm.test('Login exitoso y token guardado', function () {",
-                  "        pm.expect(jsonData.token).to.be.a('string').and.not.empty;",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Responde texto esperado', function () {",
+                  "    pm.expect(pm.response.text()).to.include('API Repuesto funcionando');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "test"]
+            }
+          }
+        },
+        {
+          "name": "GET Secure Sin Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Rechaza acceso sin JWT con 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/secure",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "secure"]
+            }
+          }
+        },
+        {
+          "name": "POST Login Body Vacío (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Rechaza login vacío con 400 BadRequest', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Devuelve mensaje de validación', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST Login Credenciales Inválidas (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Rechaza credenciales inválidas con 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Devuelve mensaje de error', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.mensaje).to.include('Credenciales');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"ClaveIncorrecta!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticación JWT (Admin y Empleado)",
+      "description": "Obtiene y guarda automáticamente los tokens JWT de ambos roles para las pruebas siguientes.",
+      "item": [
+        {
+          "name": "POST Login Admin (200 - Guarda jwt_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test('Devuelve JWT y rol Administrador', function () {",
+                  "    pm.expect(res.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(res.rol).to.eql('Administrador');",
+                  "    pm.expect(res.expiracion).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set('jwt_token', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST Login Empleado (200 - Guarda jwt_empleado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test('Devuelve JWT y rol Empleado', function () {",
+                  "    pm.expect(res.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(res.rol).to.eql('Empleado');",
+                  "});",
+                  "pm.collectionVariables.set('jwt_empleado', res.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{empleado_email}}\",\n  \"password\": \"{{empleado_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "GET Verificar Token Seguro (Admin - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Devuelve claims de usuario y rol', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.usuario).to.eql(pm.collectionVariables.get('admin_email'));",
+                  "    pm.expect(res.rol).to.eql('Administrador');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/secure",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "secure"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Lectura de Inventario (JWT)",
+      "description": "Valida endpoints de consulta, paginado opcional y alerta de stock bajo.",
+      "item": [
+        {
+          "name": "GET Stock Completo (Admin - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Devuelve lista de repuestos con esquema válido', function () {",
+                  "    const items = pm.response.json();",
+                  "    pm.expect(items).to.be.an('array');",
+                  "    if (items.length > 0) {",
+                  "        pm.expect(items[0]).to.have.all.keys('id', 'codigo', 'descripcion', 'stock', 'precio', 'proveedor');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "stock"]
+            }
+          }
+        },
+        {
+          "name": "GET Stock Paginado page=1&pageSize=5 (Empleado - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK para rol Empleado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Respeta el tamaño de página (<= 5)', function () {",
+                  "    const items = pm.response.json();",
+                  "    pm.expect(items).to.be.an('array');",
+                  "    pm.expect(items.length).to.be.at.most(5);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_empleado}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/stock?page=1&pageSize=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "stock"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Stock Bajo limite=5 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Todos los ítems tienen stock <= 5', function () {",
+                  "    const items = pm.response.json();",
+                  "    pm.expect(items).to.be.an('array');",
+                  "    items.forEach(function (item) {",
+                  "        pm.expect(item.stock).to.be.at.most(5);",
                   "    });",
-                  "}"
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/stock-bajo?limite=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "stock-bajo"],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. CRUD Admin, Roles (403) y Limpieza Automática",
+      "description": "Valida DTO, restricción por rol Administrador y ejecuta alta -> consulta -> baja sin dejar basura en MySQL.",
+      "item": [
+        {
+          "name": "POST Crear Repuesto Inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Rechaza DTO inválido con 400 BadRequest', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
                 ],
                 "type": "text/javascript"
               }
@@ -49,135 +487,37 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@taller.com\",\n  \"password\": \"Admin123!\"\n}"
+              "raw": "{\n  \"codigo\": \"\",\n  \"descripcion\": \"\",\n  \"precioUnitario\": -100,\n  \"cantidadStock\": -5\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
+              "raw": "{{baseUrl}}/api/RepuestosApi",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "login"]
+              "path": ["api", "RepuestosApi"]
             }
           }
         },
         {
-          "name": "GET Test Público (Sin Token)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/RepuestosApi/test",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "RepuestosApi", "test"]
+          "name": "POST Crear Repuesto como Empleado (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Deniega creación a Empleado con 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
             }
-          }
-        },
-        {
-          "name": "GET Verificar Token Seguro (Con Bearer)",
+          ],
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{jwt_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/RepuestosApi/secure",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "RepuestosApi", "secure"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Repuestos API (Protegida con JWT)",
-      "item": [
-        {
-          "name": "GET Stock Completo de Repuestos",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/RepuestosApi/stock",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "RepuestosApi", "stock"]
-            }
-          }
-        },
-        {
-          "name": "GET Repuestos con Stock Bajo (limite=5)",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/RepuestosApi/stock-bajo?limite=5",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "RepuestosApi", "stock-bajo"],
-              "query": [
-                {
-                  "key": "limite",
-                  "value": "5"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "GET Repuesto por ID",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/RepuestosApi/1",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "RepuestosApi", "1"]
-            }
-          }
-        },
-        {
-          "name": "POST Crear Nuevo Repuesto",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt_token}}",
+                  "value": "{{jwt_empleado}}",
                   "type": "string"
                 }
               ]
@@ -191,7 +531,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": \"R900\",\n  \"descripcion\": \"Filtro de aire Peugeot 208\",\n  \"cantidadStock\": 10,\n  \"stockMinimo\": 3,\n  \"precioUnitario\": 18500,\n  \"proveedorId\": 1\n}"
+              "raw": "{\n  \"codigo\": \"EMP-DENY\",\n  \"descripcion\": \"Intento no autorizado\",\n  \"precioUnitario\": 1000,\n  \"cantidadStock\": 1,\n  \"stockMinimo\": 0,\n  \"proveedorId\": null\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/RepuestosApi",
@@ -201,14 +541,108 @@
           }
         },
         {
-          "name": "DELETE Eliminar Repuesto por ID",
+          "name": "POST Crear Repuesto como Admin (201 - Guarda ID)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const codigo = 'PM-' + Date.now().toString().slice(-6);",
+                  "pm.collectionVariables.set('test_codigo', codigo);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test('Devuelve ID y código generado', function () {",
+                  "    pm.expect(res.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(res.codigo).to.eql(pm.collectionVariables.get('test_codigo'));",
+                  "});",
+                  "pm.collectionVariables.set('created_repuesto_id', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{test_codigo}}\",\n  \"descripcion\": \"Filtro de prueba Postman\",\n  \"precioUnitario\": 18500,\n  \"cantidadStock\": 10,\n  \"stockMinimo\": 3,\n  \"proveedorId\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi"]
+            }
+          }
+        },
+        {
+          "name": "GET Repuesto Creado por ID (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Coincide con el repuesto recién creado', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.id).to.eql(Number(pm.collectionVariables.get('created_repuesto_id')));",
+                  "    pm.expect(res.codigo).to.eql(pm.collectionVariables.get('test_codigo'));",
+                  "    pm.expect(res.stock).to.eql(10);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/{{created_repuesto_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "{{created_repuesto_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Repuesto como Empleado (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Deniega eliminación a Empleado con 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{jwt_token}}",
+                  "value": "{{jwt_empleado}}",
                   "type": "string"
                 }
               ]
@@ -216,9 +650,163 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/RepuestosApi/6",
+              "raw": "{{baseUrl}}/api/RepuestosApi/{{created_repuesto_id}}",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "RepuestosApi", "6"]
+              "path": ["api", "RepuestosApi", "{{created_repuesto_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Repuesto Creado como Admin (200 - Limpieza)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK y registro eliminado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.id).to.eql(Number(pm.collectionVariables.get('created_repuesto_id')));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/{{created_repuesto_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "{{created_repuesto_id}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Repuesto Eliminado (404 - Confirma Limpieza)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Devuelve 404 NotFound tras la eliminación', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/RepuestosApi/{{created_repuesto_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "RepuestosApi", "{{created_repuesto_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Demo Reset (Solo Desarrollo)",
+      "description": "Prueba las protecciones (401/403) y el reseteo determinista de datos de demo con JWT de Administrador.",
+      "item": [
+        {
+          "name": "POST Demo Reset Sin Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Rechaza reset sin JWT con 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "demo", "reset"]
+            }
+          }
+        },
+        {
+          "name": "POST Demo Reset como Empleado (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Deniega reset a Empleado con 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_empleado}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "demo", "reset"]
+            }
+          }
+        },
+        {
+          "name": "POST Demo Reset como Admin (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Devuelve resumen de tablas sembradas', function () {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.resumen).to.be.an('object');",
+                  "    pm.expect(res.resumen.clientes).to.eql(24);",
+                  "    pm.expect(res.resumen.vehiculos).to.eql(25);",
+                  "    pm.expect(res.resumen.repuestos).to.eql(28);",
+                  "    pm.expect(res.resumen.ordenesTrabajo).to.eql(22);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/demo/reset",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "demo", "reset"]
             }
           }
         }
