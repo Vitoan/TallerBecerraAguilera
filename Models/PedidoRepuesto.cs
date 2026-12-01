@@ -16,16 +16,16 @@ namespace TallerBecerraAguilera.Models
         [Display(Name = "Código Int.")]
         public int Id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "La fecha del pedido es obligatoria.")]
         [Column("fecha_pedido")]
         [Display(Name = "Fecha del pedido")]
         public DateTime Fecha { get; set; } = DateTime.Now;
 
-        [Required]
+        [Required(ErrorMessage = "El estado es obligatorio.")]
         public EstadoPedido Estado { get; set; } = EstadoPedido.Pendiente;
 
         // --- Relación con Proveedor ---
-        [Required]
+        [Required(ErrorMessage = "Debe seleccionar un proveedor.")]
         [Column("proveedor_id")]
         [Display(Name = "Proveedor")]
         public int ProveedorId { get; set; }
@@ -35,7 +35,7 @@ namespace TallerBecerraAguilera.Models
         public Proveedor? Proveedor { get; set; }
 
         // --- Relación con Empleado ---
-        [Required]
+        [Required(ErrorMessage = "Debe seleccionar un empleado.")]
         [Column("empleado_id")]
         [Display(Name = "Empleado")]
         public int EmpleadoId { get; set; }

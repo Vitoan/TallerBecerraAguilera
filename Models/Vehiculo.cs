@@ -10,26 +10,26 @@ namespace TallerBecerraAguilera.Models
         [Key]
         public int id { get; set; }
 
-        [Required, StringLength(10)]
+        [Required(ErrorMessage = "La patente es obligatoria."), StringLength(10, ErrorMessage = "La patente no puede superar los 10 caracteres.")]
         public string patente { get; set; } = string.Empty;
 
-        [Required, StringLength(50)]
+        [Required(ErrorMessage = "La marca es obligatoria."), StringLength(50, ErrorMessage = "La marca no puede superar los 50 caracteres.")]
         public string marca { get; set; } = string.Empty;
 
-        [Required, StringLength(50)]
+        [Required(ErrorMessage = "El modelo es obligatorio."), StringLength(50, ErrorMessage = "El modelo no puede superar los 50 caracteres.")]
         public string modelo { get; set; } = string.Empty;
 
-        [Required]
-        [Range(1900, 2100)]
+        [Required(ErrorMessage = "El año es obligatorio.")]
+        [Range(1900, 2100, ErrorMessage = "El año debe estar entre 1900 y 2100.")]
         [Display(Name = "Año")]
         public int anio { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "El tipo de vehículo es obligatorio.")]
         public TipoVehiculo tipo { get; set; }
 
         public string? observaciones { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Debe seleccionar un cliente.")]
         [Column("cliente_id")]   // 🔥 ESTE ES EL ARREGLO CLAVE
         public int clienteId { get; set; }
 

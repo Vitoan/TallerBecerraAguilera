@@ -117,12 +117,20 @@
 
     <script>
         $(document).ready(function () {
+            var select2Es = {
+                inputTooShort: function () { return 'Escribí al menos 1 carácter...'; },
+                searching: function () { return 'Buscando...'; },
+                noResults: function () { return 'No se encontraron resultados'; },
+                errorLoading: function () { return 'No se pudieron cargar los resultados'; }
+            };
+
             // Configuración Select2 Vehículos
             $('#buscadorVehiculos').select2({
                 placeholder: 'Buscar por patente o modelo...',
                 allowClear: true,
                 width: '100%', // Forzar ancho completo
                 minimumInputLength: 1,
+                language: select2Es,
                 ajax: {
                     url: '@Url.Action("BuscarVehiculos", "OrdenTrabajo")',
                     dataType: 'json',
@@ -139,6 +147,7 @@
                 allowClear: true,
                 width: '100%',
                 minimumInputLength: 1,
+                language: select2Es,
                 ajax: {
                     url: '@Url.Action("BuscarEmpleados", "OrdenTrabajo")',
                     dataType: 'json',

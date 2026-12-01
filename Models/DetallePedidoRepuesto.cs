@@ -22,12 +22,12 @@ namespace TallerBecerraAguilera.Models
         [ForeignKey(nameof(repuesto_id))]
         public Repuesto? Repuesto { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue)]
+        [Required(ErrorMessage = "La cantidad solicitada es obligatoria.")]
+        [Range(1, int.MaxValue, ErrorMessage = "La cantidad solicitada debe ser mayor a 0.")]
         [Display(Name = "Cantidad solicitada")]
         public int cantidad_solicitada { get; set; }
 
-        [Range(0, int.MaxValue)]
+        [Range(0, int.MaxValue, ErrorMessage = "La cantidad recibida no puede ser negativa.")]
         [Display(Name = "Cantidad recibida")]
         public int cantidad_recibida { get; set; } = 0;
 

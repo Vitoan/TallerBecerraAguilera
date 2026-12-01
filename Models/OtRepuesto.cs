@@ -12,17 +12,17 @@ namespace TallerBecerraAguilera.Models
         [Key]
         public int id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Debe seleccionar una orden de trabajo.")]
         public int ot_id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Debe seleccionar un repuesto.")]
         public int repuesto_id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Debe seleccionar un empleado.")]
         public int empleado_id { get; set; }
 
-        [Required]
-        [Range(1, int.MaxValue)]
+        [Required(ErrorMessage = "La cantidad usada es obligatoria.")]
+        [Range(1, int.MaxValue, ErrorMessage = "La cantidad usada debe ser mayor a 0.")]
         public int cantidad_usada { get; set; }
 
         [ForeignKey(nameof(ot_id))]

@@ -8,15 +8,15 @@ namespace TallerBecerraAguilera.Models
         [Key]
         public int id { get; set; }
 
-        [Required, StringLength(50)]
+        [Required(ErrorMessage = "El código es obligatorio."), StringLength(50, ErrorMessage = "El código no puede superar los 50 caracteres.")]
         [Column("codigo")]
         public string codigo { get; set; } = string.Empty;
 
-        [Required, StringLength(200)]
+        [Required(ErrorMessage = "La descripción es obligatoria."), StringLength(200, ErrorMessage = "La descripción no puede superar los 200 caracteres.")]
         [Column("descripcion")]
         public string descripcion { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "El precio unitario es obligatorio.")]
         [Column("precio_unitario", TypeName = "decimal(10,2)")]
         public decimal precioUnitario { get; set; }
 

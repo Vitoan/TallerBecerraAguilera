@@ -94,13 +94,20 @@
 
     <script>
         $(document).ready(function () {
-            
+            var select2Es = {
+                inputTooShort: function () { return 'Escribí al menos 1 carácter...'; },
+                searching: function () { return 'Buscando...'; },
+                noResults: function () { return 'No se encontraron resultados'; },
+                errorLoading: function () { return 'No se pudieron cargar los resultados'; }
+            };
+
             // --- Lógica Proveedor ---
             $('#buscadorProveedores').select2({
                 theme: 'bootstrap-5',
                 width: '100%',
                 placeholder: 'Seleccione un proveedor',
                 minimumInputLength: 1,
+                language: select2Es,
                 ajax: {
                     url: '@Url.Action("GetProveedores", "PedidoRepuesto")',
                     dataType: 'json',
@@ -130,6 +137,7 @@
                     width: '100%',
                     placeholder: 'Seleccione un empleado',
                     minimumInputLength: 1,
+                    language: select2Es,
                     ajax: {
                         url: '@Url.Action("GetEmpleados", "PedidoRepuesto")',
                         dataType: 'json',

@@ -209,6 +209,11 @@
                 placeholder: 'Todos',
                 allowClear: true,
                 minimumInputLength: 0,
+                language: {
+                    searching: function () { return 'Buscando...'; },
+                    noResults: function () { return 'No se encontraron resultados'; },
+                    errorLoading: function () { return 'No se pudieron cargar los resultados'; }
+                },
                 ajax: {
                     url: '@Url.Action("GetProveedores", "PedidoRepuesto")',
                     dataType: 'json',

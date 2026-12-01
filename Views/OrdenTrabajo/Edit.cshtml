@@ -149,12 +149,19 @@
             // ============================================
             // 2. Inicialización de Select2 (Sin theme bootstrap)
             // ============================================
-            
+            var select2Es = {
+                inputTooShort: function () { return 'Escribí al menos 1 carácter...'; },
+                searching: function () { return 'Buscando...'; },
+                noResults: function () { return 'No se encontraron resultados'; },
+                errorLoading: function () { return 'No se pudieron cargar los resultados'; }
+            };
+
             $('#buscadorVehiculos').select2({
                 placeholder: 'Seleccione un vehículo',
                 allowClear: true,
                 width: '100%',
                 minimumInputLength: 1,
+                language: select2Es,
                 ajax: {
                     url: '@Url.Action("BuscarVehiculos", "OrdenTrabajo")',
                     dataType: 'json',
@@ -170,6 +177,7 @@
                 allowClear: true,
                 width: '100%',
                 minimumInputLength: 1,
+                language: select2Es,
                 ajax: {
                     url: '@Url.Action("BuscarEmpleados", "OrdenTrabajo")',
                     dataType: 'json',
