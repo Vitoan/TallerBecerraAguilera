@@ -72,6 +72,8 @@
         }
     }
 
+    @if (User.Identity?.IsAuthenticated == true)
+    {
     <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden" aria-hidden="true"></div>
 
     <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl flex-shrink-0 flex flex-col z-40 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out">
@@ -127,7 +129,7 @@
                     <span>Empleados</span>
                 </a>
 
-                <a href="@Url.Action("Index", "Usuario")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController, "Usuario")">
+                <a href="@Url.Action("Index", "Usuario")" class="flex items-center px-4 py-3 rounded-lg @GetLinkClass(currentController, "Usuario", currentAction, "Perfil", excludeAction: true)">
                     <i class="bi bi-shield-lock-fill mr-3 text-lg"></i>
                     <span>Usuarios</span>
                 </a>
@@ -231,9 +233,12 @@
             }
         </div>
     </aside>
+    }
 
     <div class="flex-1 flex flex-col overflow-hidden relative min-w-0">
 
+        @if (User.Identity?.IsAuthenticated == true)
+        {
         <header class="h-16 bg-white shadow-sm flex items-center justify-between px-4 md:hidden z-10 flex-shrink-0">
             <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2 no-underline">
                 <div class="bg-primary text-white p-1.5 rounded-lg">
@@ -245,6 +250,7 @@
                 <i class="bi bi-list"></i>
             </button>
         </header>
+        }
 
         <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-3 sm:p-5 md:p-6">
             <div class="max-w-7xl mx-auto">
