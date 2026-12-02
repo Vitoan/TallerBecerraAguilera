@@ -3,6 +3,7 @@ using System.Diagnostics;
 using TallerBecerraAguilera.Repositorios.Interfaces;
 using TallerBecerraAguilera.Repositorios;
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Helpers;
 using TallerBecerraAguilera.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
@@ -40,8 +41,7 @@ namespace TallerBecerraAguilera.Controllers
             else if (User.IsInRole("Empleado"))
             {
                 // Dashboard de Empleado
-                var claimId = User.FindFirst("Id");
-                if (claimId == null || !int.TryParse(claimId.Value, out int usuarioId))
+                if (!User.TryGetUserId(out int usuarioId))
                 {
                     return RedirectToAction("Login", "Usuario");
                 }

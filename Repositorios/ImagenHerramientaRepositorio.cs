@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using TallerBecerraAguilera.Repositorios.Interfaces;
-using TallerBecerraAguilera.Models;
 using TallerBecerraAguilera.Data;
+using TallerBecerraAguilera.Helpers;
+using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 
 namespace TallerBecerraAguilera.Repositorios
 {
@@ -20,25 +21,7 @@ namespace TallerBecerraAguilera.Repositorios
         {
             if (imagen.Archivo != null)
             {
-                const long maxBytes = 5 * 1024 * 1024;
-                var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-                var extension = Path.GetExtension(imagen.Archivo.FileName).ToLowerInvariant();
-
-                if (imagen.Archivo.Length <= 0 || imagen.Archivo.Length > maxBytes || !extensionesPermitidas.Contains(extension))
-                    throw new InvalidOperationException("Solo se permiten imágenes JPG, PNG o WEBP de hasta 5 MB.");
-
-                string carpeta = Path.Combine(_env.WebRootPath, "uploads", "herramienta");
-                Directory.CreateDirectory(carpeta);
-
-                string nombreArchivo = Guid.NewGuid() + extension;
-                string ruta = Path.Combine(carpeta, nombreArchivo);
-
-                using (var stream = new FileStream(ruta, FileMode.Create))
-                {
-                    await imagen.Archivo.CopyToAsync(stream);
-                }
-
-                imagen.Url = "/uploads/herramienta/" + nombreArchivo;
+                imagen.Url = await ImagenHelper.GuardarAsync(imagen.Archivo, _env.WebRootPath, "herramienta");
             }
 
             _context.ImagenHerramienta.Add(imagen);
@@ -57,7 +40,7 @@ namespace TallerBecerraAguilera.Repositorios
             var img = await _context.ImagenHerramienta.FindAsync(id);
             if (img == null) return;
 
-            BorrarArchivosFisicos(new[] { img });
+            BorrarArchivosFisicos([img]);
 
             _context.ImagenHerramienta.Remove(img);
             await _context.SaveChangesAsync();
@@ -67,10 +50,7 @@ namespace TallerBecerraAguilera.Repositorios
         {
             foreach (var img in imagenes)
             {
-                if (string.IsNullOrWhiteSpace(img.Url)) continue;
-                string rutaFisica = Path.Combine(_env.WebRootPath, img.Url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(rutaFisica))
-                    File.Delete(rutaFisica);
+                ImagenHelper.Borrar(img.Url, _env.WebRootPath);
             }
         }
     }

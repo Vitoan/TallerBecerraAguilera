@@ -1,19 +1,15 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
-using TallerBecerraAguilera.Repositorios.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TallerBecerraAguilera.Repositorios;
+using Microsoft.EntityFrameworkCore;
 using TallerBecerraAguilera.Models;
+using TallerBecerraAguilera.Repositorios.Interfaces;
 
 namespace TallerBecerraAguilera.Controllers.Api
 {
-    // Ruta base:
-    // https://localhost:XXXX/api/RepuestosApi
     [Route("api/[controller]")]
     [ApiController]
-    // 🔒 Todos los endpoints requieren JWT, excepto los que tengan [AllowAnonymous]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class RepuestosApiController : ControllerBase
     {
@@ -24,12 +20,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             _repo = repo;
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // GET https://localhost:XXXX/api/RepuestosApi/stock
-        // Header requerido:
-        // Authorization: Bearer <TOKEN>
-        // -------------------------------------------------------------
         [HttpGet("stock")]
         public async Task<IActionResult> GetStock([FromQuery] int? page = null, [FromQuery] int pageSize = 50)
         {
@@ -57,11 +47,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             return Ok(resultado);
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // GET https://localhost:XXXX/api/RepuestosApi/test
-        // (NO requiere token)
-        // -------------------------------------------------------------
         [HttpGet("test")]
         [AllowAnonymous]
         public IActionResult Test()
@@ -69,12 +54,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             return Ok("API Repuesto funcionando");
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // GET https://localhost:XXXX/api/RepuestosApi/secure
-        // Header requerido:
-        // Authorization: Bearer <TOKEN>
-        // -------------------------------------------------------------
         [HttpGet("secure")]
         public IActionResult Secure()
         {
@@ -86,13 +65,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             });
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // GET https://localhost:XXXX/api/RepuestosApi/1
-        // (reemplazar 1 por el ID del repuesto)
-        // Header requerido:
-        // Authorization: Bearer <TOKEN>
-        // -------------------------------------------------------------
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -110,13 +82,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             });
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // GET https://localhost:XXXX/api/RepuestosApi/stock-bajo
-        // GET https://localhost:XXXX/api/RepuestosApi/stock-bajo?limite=3
-        // Header requerido:
-        // Authorization: Bearer <TOKEN>
-        // -------------------------------------------------------------
         [HttpGet("stock-bajo")]
         public async Task<IActionResult> StockBajo([FromQuery] int limite = 5)
         {
@@ -135,19 +100,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             return Ok(resultado);
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // POST https://localhost:XXXX/api/RepuestosApi
-        // Body (JSON):
-        // {
-        //   "codigo": "R888",
-        //   "descripcion": "Filtro de aire Peugeot",
-        //   "cantidadStock": 8,
-        //   "precioUnitario": 3900
-        // }
-        // Header requerido:
-        // Authorization: Bearer <TOKEN>
-        // -------------------------------------------------------------
         public sealed record CreateRepuestoRequest(
             [Required, StringLength(50)] string Codigo,
             [Required, StringLength(200)] string Descripcion,
@@ -182,12 +134,6 @@ namespace TallerBecerraAguilera.Controllers.Api
             });
         }
 
-        // -------------------------------------------------------------
-        // URL:
-        // DELETE https://localhost:XXXX/api/RepuestosApi/5
-        // Header requerido:
-        // Authorization: Bearer <TOKEN>
-        // -------------------------------------------------------------
         [HttpDelete("{id}")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrador")]
         public async Task<IActionResult> Delete(int id)

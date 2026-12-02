@@ -48,8 +48,7 @@ namespace TallerBecerraAguilera.Controllers
             }
             else
             {
-                var usuarioIdClaim = User.FindFirst("Id")?.Value;
-                if (!int.TryParse(usuarioIdClaim, out int usuarioId)) return Forbid();
+                if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
                 var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
                 if (empleado == null) return Forbid();
@@ -67,10 +66,7 @@ namespace TallerBecerraAguilera.Controllers
 
         public async Task<IActionResult> Create(int herramientaId)
         {
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
             var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();
@@ -99,8 +95,7 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(OtHerramienta modelo)
         {
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (!int.TryParse(usuarioIdClaim, out int usuarioId)) return Forbid();
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
             var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();
@@ -147,10 +142,7 @@ namespace TallerBecerraAguilera.Controllers
 
         public async Task<IActionResult> MisHerramientas()
         {
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
             var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();
@@ -162,10 +154,7 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Devolver(int id)
         {
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
             var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();

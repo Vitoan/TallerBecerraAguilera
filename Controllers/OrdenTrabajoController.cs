@@ -107,7 +107,7 @@ namespace TallerBecerraAguilera.Controllers
 
             if (!User.IsInRole("Administrador"))
             {
-                if (!int.TryParse(User.FindFirst("Id")?.Value, out int usuarioId))
+                if (!User.TryGetUserId(out int usuarioId))
                     return Forbid();
 
                 var empleado = await _otRepositorio.GetEmpleadoByUserIdAsync(usuarioId);
@@ -207,11 +207,8 @@ namespace TallerBecerraAguilera.Controllers
         {
             int pageSize = 5;
 
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null)
+            if (!User.TryGetUserId(out int usuarioId))
                 return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
 
             var empleado = await _otRepositorio.GetEmpleadoByUserIdAsync(usuarioId);
 
@@ -231,10 +228,7 @@ namespace TallerBecerraAguilera.Controllers
             var ot = await _otRepositorio.GetByIdAsync(id);
             if (ot == null) return NotFound();
 
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
             var empleado = await _otRepositorio.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();

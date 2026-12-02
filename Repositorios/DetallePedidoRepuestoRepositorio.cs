@@ -28,10 +28,8 @@ namespace TallerBecerraAguilera.Repositorios
             await _context.SaveChangesAsync();
         }
 
-        // NUEVO: Eliminar un detalle del pedido
         public async Task DeleteAsync(int pedidoId, int repuestoId)
         {
-            Console.WriteLine($"Delete pedidoId={pedidoId}, repuestoId={repuestoId}");
             var item = await _context.DetallePedidoRepuesto
                 .FirstOrDefaultAsync(p => p.pedido_id == pedidoId && p.repuesto_id == repuestoId);
 

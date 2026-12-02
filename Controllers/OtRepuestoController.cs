@@ -43,10 +43,7 @@ namespace TallerBecerraAguilera.Controllers
         [HttpGet]
         public async Task<IActionResult> Usar(int repuestoId)
         {
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
 
             var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();
@@ -77,10 +74,7 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Usar(OtRepuesto modelo)
         {
-            var usuarioIdClaim = User.FindFirst("Id")?.Value;
-            if (usuarioIdClaim == null) return Forbid();
-
-            var usuarioId = int.Parse(usuarioIdClaim);
+            if (!User.TryGetUserId(out int usuarioId)) return Forbid();
             var empleado = await _otRepo.GetEmpleadoByUserIdAsync(usuarioId);
             if (empleado == null) return Forbid();
 

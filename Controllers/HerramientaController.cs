@@ -84,13 +84,21 @@ namespace TallerBecerraAguilera.Controllers
         [HttpPost]
         [Authorize(Roles = "Administrador")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Herramienta herramienta)
+        public async Task<IActionResult> Edit([Bind("Id,Codigo,Nombre,Estado,Ubicacion")] Herramienta herramienta)
         {
             if (ModelState.IsValid)
             {
-                herramienta.Updated_at = DateTime.Now;
+                var existente = await _repo.GetByIdAsync(herramienta.Id);
+                if (existente == null)
+                    return NotFound();
 
-                await _repo.UpdateAsync(herramienta);
+                existente.Codigo = herramienta.Codigo;
+                existente.Nombre = herramienta.Nombre;
+                existente.Estado = herramienta.Estado;
+                existente.Ubicacion = herramienta.Ubicacion;
+                existente.Updated_at = DateTime.Now;
+
+                await _repo.UpdateAsync(existente);
                 TempData["success"] = "Herramienta actualizada correctamente.";
 
                 return RedirectToAction(nameof(Index));

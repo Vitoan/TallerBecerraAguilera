@@ -96,14 +96,18 @@ public class UsuarioController : Controller
         return View();
     }
 
+    private const int MinPasswordLength = 8;
+
     [Authorize(Roles = "Administrador")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Usuario model, string password_hash, int? EmpleadoId)
+    public async Task<IActionResult> Create([Bind("email,rol,avatar_path")] Usuario model, string password_hash, int? EmpleadoId)
     {
-        if (string.IsNullOrWhiteSpace(password_hash))
+        ModelState.Remove("password_hash");
+
+        if (string.IsNullOrWhiteSpace(password_hash) || password_hash.Length < MinPasswordLength)
         {
-            ModelState.AddModelError("password_hash", "La contraseña es obligatoria.");
+            ModelState.AddModelError("password_hash", $"La contraseña debe tener al menos {MinPasswordLength} caracteres.");
         }
 
         if (!string.IsNullOrWhiteSpace(model.email))
@@ -158,7 +162,7 @@ public class UsuarioController : Controller
     [Authorize(Roles = "Administrador")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Usuario model, int? EmpleadoId)
+    public async Task<IActionResult> Edit([Bind("id,email,rol,avatar_path")] Usuario model, int? EmpleadoId)
     {
         var user = await _repo.ObtenerPorId(model.id);
         if (user == null) return NotFound();
@@ -233,9 +237,9 @@ public class UsuarioController : Controller
         var user = await _repo.ObtenerPorId(id);
         if (user == null) return NotFound();
 
-        if (string.IsNullOrWhiteSpace(nuevaClave))
+        if (string.IsNullOrWhiteSpace(nuevaClave) || nuevaClave.Length < MinPasswordLength)
         {
-            ModelState.AddModelError("nuevaClave", "La nueva contraseña es obligatoria.");
+            ModelState.AddModelError("nuevaClave", $"La nueva contraseña debe tener al menos {MinPasswordLength} caracteres.");
             return View(user);
         }
 
@@ -261,15 +265,10 @@ public class UsuarioController : Controller
         return RedirectToAction("Index");
     }
 
-    private bool TryGetCurrentUserId(out int userId)
-    {
-        return int.TryParse(User.FindFirst("Id")?.Value, out userId);
-    }
-
     [Authorize]
     public async Task<IActionResult> Perfil()
     {
-        if (!TryGetCurrentUserId(out int id)) return Forbid();
+        if (!User.TryGetUserId(out int id)) return Forbid();
         var user = await _repo.ObtenerPorId(id);
         if (user == null) return NotFound();
         return View(user);
@@ -280,7 +279,7 @@ public class UsuarioController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditarDatosPersonales(string email)
     {
-        if (!TryGetCurrentUserId(out int userId)) return Forbid();
+        if (!User.TryGetUserId(out int userId)) return Forbid();
 
         if (string.IsNullOrWhiteSpace(email))
         {
@@ -311,10 +310,16 @@ public class UsuarioController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CambiarClave(string ClaveActual, string NuevaClave, string ConfirmarClave)
     {
-        if (!TryGetCurrentUserId(out int userId)) return Forbid();
+        if (!User.TryGetUserId(out int userId)) return Forbid();
 
         var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
+
+        if (string.IsNullOrWhiteSpace(NuevaClave) || NuevaClave.Length < MinPasswordLength)
+        {
+            TempData["Error"] = $"La nueva contraseña debe tener al menos {MinPasswordLength} caracteres.";
+            return RedirectToAction("Perfil");
+        }
 
         if (NuevaClave != ConfirmarClave)
         {
@@ -341,59 +346,35 @@ public class UsuarioController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditarAvatar(IFormFile? Avatar, bool EliminarAvatar = false)
     {
-        if (!TryGetCurrentUserId(out int userId)) return Forbid();
+        if (!User.TryGetUserId(out int userId)) return Forbid();
 
         var user = await _repo.ObtenerPorId(userId);
         if (user == null) return NotFound();
-
-        string uploadPath = Path.Combine(_env.WebRootPath, "uploads", "avatars");
-        Directory.CreateDirectory(uploadPath);
 
         string? avatarAnterior = user.avatar_path;
 
         if (EliminarAvatar)
         {
             user.avatar_path = "/uploads/avatars/default.jpg";
-            BorrarAvatarAnterior(avatarAnterior);
+            ImagenHelper.Borrar(avatarAnterior, _env.WebRootPath, "default.jpg");
         }
         else if (Avatar != null)
         {
-            const long maxBytes = 5 * 1024 * 1024;
-            var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-            var extension = Path.GetExtension(Avatar.FileName).ToLowerInvariant();
-
-            if (Avatar.Length <= 0 || Avatar.Length > maxBytes || !extensionesPermitidas.Contains(extension))
+            try
             {
-                TempData["Error"] = "Solo se permiten imágenes JPG, PNG o WEBP de hasta 5 MB.";
+                user.avatar_path = await ImagenHelper.GuardarAsync(Avatar, _env.WebRootPath, "avatars");
+                ImagenHelper.Borrar(avatarAnterior, _env.WebRootPath, "default.jpg");
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
                 return RedirectToAction("Perfil");
             }
-
-            string fileName = $"{Guid.NewGuid()}{extension}";
-            string filePath = Path.Combine(uploadPath, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
-            {
-                await Avatar.CopyToAsync(stream);
-            }
-
-            user.avatar_path = $"/uploads/avatars/{fileName}";
-            BorrarAvatarAnterior(avatarAnterior);
         }
 
         await _repo.Actualizar(user);
         TempData["Success"] = "Avatar actualizado correctamente.";
         return RedirectToAction("Perfil");
-    }
-
-    private void BorrarAvatarAnterior(string? avatarPath)
-    {
-        if (string.IsNullOrWhiteSpace(avatarPath) ||
-            avatarPath.EndsWith("default.jpg", StringComparison.OrdinalIgnoreCase))
-            return;
-
-        string rutaAnterior = Path.Combine(_env.WebRootPath, avatarPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-        if (System.IO.File.Exists(rutaAnterior))
-            System.IO.File.Delete(rutaAnterior);
     }
 
     [Authorize(Roles = "Administrador")]

@@ -519,6 +519,61 @@ public class StockYPaginadoTests : IDisposable
         Assert.Contains("35000.00", csv); // 2 * 15000 + 1 * 5000
     }
 
+    [Fact]
+    public void ImagenHelper_ValidaMagicBytes_RechazaTextoFalsoYAceptaPng()
+    {
+        var fakeBytes = Encoding.UTF8.GetBytes("esto no es un jpg real");
+        using var fakeStream = new MemoryStream(fakeBytes);
+        IFormFile fakeJpg = new FormFile(fakeStream, 0, fakeBytes.Length, "Archivo", "trucho.jpg");
+
+        byte[] pngBytes = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D];
+        using var pngStream = new MemoryStream(pngBytes);
+        IFormFile validPng = new FormFile(pngStream, 0, pngBytes.Length, "Archivo", "ok.png");
+
+        Assert.False(ImagenHelper.EsImagenValida(fakeJpg));
+        Assert.True(ImagenHelper.EsImagenValida(validPng));
+    }
+
+    [Fact]
+    public void ClaimsPrincipalExtensions_TryGetUserId_ParseaCorrectamente()
+    {
+        var principalOk = new ClaimsPrincipal(new ClaimsIdentity([new Claim("Id", "42")], "Test"));
+        var principalSinId = new ClaimsPrincipal(new ClaimsIdentity());
+
+        Assert.True(principalOk.TryGetUserId(out int userId));
+        Assert.Equal(42, userId);
+        Assert.False(principalSinId.TryGetUserId(out _));
+    }
+
+    [Fact]
+    public async Task UsuarioController_Create_RechazaPasswordMenorA8Caracteres()
+    {
+        var controller = new UsuarioController(
+            new UsuarioRepositorio(_context),
+            new EmpleadoRepositorio(_context),
+            new Microsoft.AspNetCore.Identity.PasswordHasher<Usuario>(),
+            new FakeWebHostEnvironment());
+
+        var result = await controller.Create(
+            new Usuario { email = "nuevo@taller.com", rol = "Empleado" },
+            password_hash: "12345",
+            EmpleadoId: null);
+
+        Assert.IsType<ViewResult>(result);
+        Assert.False(controller.ModelState.IsValid);
+        Assert.True(controller.ModelState.ContainsKey("password_hash"));
+    }
+
+    private sealed class FakeWebHostEnvironment : Microsoft.AspNetCore.Hosting.IWebHostEnvironment
+    {
+        public string ApplicationName { get; set; } = "Tests";
+        public Microsoft.Extensions.FileProviders.IFileProvider WebRootFileProvider { get; set; } = null!;
+        public string WebRootPath { get; set; } = Path.GetTempPath();
+        public string EnvironmentName { get; set; } = "Development";
+        public string ContentRootPath { get; set; } = Path.GetTempPath();
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } = null!;
+    }
+
     private sealed class NoOpTempDataProvider : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
