@@ -5,7 +5,6 @@ using System.Collections.Generic; // IMPORTANTE: Necesario para ICollection
 
 namespace TallerBecerraAguilera.Models
 {
-    // Tu Enum está perfecto
     public enum EstadoOrden
     {
         [Display(Name = "0 - Pendiente (Ingreso)")]
@@ -15,7 +14,9 @@ namespace TallerBecerraAguilera.Models
         [Display(Name = "2 - Finalizada (Esperando Retiro)")]
         Finalizada = 2,
         [Display(Name = "3 - Entregada (Cerrada)")]
-        Entregada = 3
+        Entregada = 3,
+        [Display(Name = "4 - Anulada")]
+        Anulada = 4
     }
 
     public class OrdenTrabajo

@@ -13,7 +13,7 @@ namespace TallerBecerraAguilera.Repositorios.Interfaces
         Task<OrdenTrabajo?> GetByIdAsync(int id);
         Task AddAsync(OrdenTrabajo ot);
         Task UpdateAsync(OrdenTrabajo ot);
-        Task DeleteAsync(int id);
+        Task<(bool ok, string mensaje)> DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
         Task<List<Vehiculo>> BuscarVehiculosAsync(string? term);
         Task<List<Empleado>> BuscarEmpleadosAsync(string? term);

@@ -2,7 +2,7 @@
 @using TallerBecerraAguilera.Models
 
 @{
-    ViewData["Title"] = $"Eliminar OT #{Model.Id}";
+    ViewData["Title"] = $"Anular OT #{Model.Id}";
 }
 
 <div class="min-h-[80vh] flex items-center justify-center p-4">
@@ -14,15 +14,15 @@
                 <i class="bi bi-exclamation-triangle-fill text-2xl"></i>
             </div>
             <div>
-                <h2 class="text-xl font-bold text-red-800">¿Eliminar Orden #@Model.Id?</h2>
-                <p class="text-sm text-red-600/80">Esta acción es irreversible.</p>
+                <h2 class="text-xl font-bold text-red-800">¿Anular Orden #@Model.Id?</h2>
+                <p class="text-sm text-red-600/80">Baja lógica: conserva el historial del taller.</p>
             </div>
         </div>
 
         <div class="p-8">
             <p class="text-gray-600 mb-6 text-sm leading-relaxed">
-                Estás a punto de eliminar permanentemente la Orden de Trabajo <strong>#@Model.Id</strong>. 
-                Esto borrará también el historial de repuesto y herramienta asociados.
+                La Orden de Trabajo <strong>#@Model.Id</strong> pasará a estado <strong>Anulada</strong> conservando su historial de repuestos y herramientas.
+                Si tiene herramientas prestadas sin devolver, primero deberán ser devueltas.
             </p>
 
             <div class="bg-gray-50 rounded-xl p-5 mb-8 space-y-3 border border-gray-100">
@@ -55,7 +55,7 @@
                 <input type="hidden" asp-for="Id" />
                 
                 <button type="submit" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl shadow-md transition-all hover:shadow-lg flex items-center justify-center gap-2">
-                    <i class="bi bi-trash-fill"></i> Sí, Eliminar Definitivamente
+                    <i class="bi bi-x-circle-fill"></i> Sí, Anular Orden
                 </button>
                 
                 <a asp-action="Index" class="w-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-800 font-medium py-3 rounded-xl transition flex items-center justify-center">

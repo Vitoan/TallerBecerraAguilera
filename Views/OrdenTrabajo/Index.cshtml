@@ -20,6 +20,15 @@
     </a>
 </div>
 
+@if (TempData["Mensaje"] != null)
+{
+    <div class="mb-4 p-3 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm font-medium">@TempData["Mensaje"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-medium">@TempData["Error"]</div>
+}
+
 <!-- 🔍 FILTROS -->
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 mb-6">
     <div class="bg-gray-50 px-6 py-4 border-b border-gray-100">
@@ -223,6 +232,7 @@
             EstadoOrden.EnReparacion => "bg-indigo-100 text-primary",
             EstadoOrden.Finalizada => "bg-amber-100 text-amber-700",
             EstadoOrden.Entregada => "bg-emerald-100 text-emerald-700",
+            EstadoOrden.Anulada => "bg-red-100 text-red-700",
             _ => "bg-gray-100 text-gray-800",
         };
     }
@@ -235,6 +245,7 @@
             EstadoOrden.EnReparacion => "bi-tools",
             EstadoOrden.Finalizada => "bi-check-circle",
             EstadoOrden.Entregada => "bi-box-seam",
+            EstadoOrden.Anulada => "bi-x-circle",
             _ => "bi-circle",
         };
 

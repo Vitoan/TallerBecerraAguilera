@@ -616,6 +616,52 @@ public class StockYPaginadoTests : IDisposable
         Assert.Equal(50, items.Cast<object>().Count());
     }
 
+    [Fact]
+    public async Task OrdenTrabajo_DeleteAsync_HaceBajaLogicaYBloqueaSiTieneHerramientaSinDevolver()
+    {
+        var (emp, ot, _) = await SeedBasicoAsync();
+        var herramienta = new Herramienta { Codigo = "H-BL", Nombre = "Torquímetro", Estado = EstadoHerramienta.EnUso };
+        _context.Herramienta.Add(herramienta);
+        await _context.SaveChangesAsync();
+
+        var prestamo = new OtHerramienta { ot_id = ot.Id, herramienta_id = herramienta.Id, empleado_id = emp.Id };
+        _context.OtHerramienta.Add(prestamo);
+        await _context.SaveChangesAsync();
+
+        var repo = new OrdenTrabajoRepositorio(_context);
+
+        // Con herramienta sin devolver debe bloquear
+        var (okBloq, _) = await repo.DeleteAsync(ot.Id);
+        Assert.False(okBloq);
+        Assert.Equal(EstadoOrden.EnReparacion, (await _context.OrdenTrabajo.FindAsync(ot.Id))!.Estado);
+
+        // Tras devolver herramienta, marca Estado = Anulada (baja lógica) sin borrar la fila
+        prestamo.fecha_devolucion = DateTime.Now;
+        await _context.SaveChangesAsync();
+
+        var (okAnul, _) = await repo.DeleteAsync(ot.Id);
+        Assert.True(okAnul);
+        var otDb = await _context.OrdenTrabajo.FindAsync(ot.Id);
+        Assert.NotNull(otDb);
+        Assert.Equal(EstadoOrden.Anulada, otDb!.Estado);
+    }
+
+    [Fact]
+    public async Task Proveedor_DeleteAsync_BloqueadoPorRestrictSiTienePedidos()
+    {
+        var (emp, _, _) = await SeedBasicoAsync();
+        var prov = new Proveedor { Nombre = "Prov Con Pedidos" };
+        _context.Proveedor.Add(prov);
+        await _context.SaveChangesAsync();
+
+        _context.PedidoRepuesto.Add(new PedidoRepuesto { ProveedorId = prov.Id, EmpleadoId = emp.Id });
+        await _context.SaveChangesAsync();
+
+        var repo = new ProveedorRepositorio(_context);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repo.DeleteAsync(prov.Id));
+        Assert.NotNull(await _context.Proveedor.FindAsync(prov.Id));
+    }
+
     private sealed class FakeWebHostEnvironment : Microsoft.AspNetCore.Hosting.IWebHostEnvironment
     {
         public string ApplicationName { get; set; } = "Tests";

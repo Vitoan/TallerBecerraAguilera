@@ -197,8 +197,8 @@ namespace TallerBecerraAguilera.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _otRepositorio.DeleteAsync(id);
-            TempData["Mensaje"] = "Orden de Trabajo eliminada exitosamente.";
+            var (ok, mensaje) = await _otRepositorio.DeleteAsync(id);
+            TempData[ok ? "Mensaje" : "Error"] = mensaje;
             return RedirectToAction(nameof(Index));
         }
 

@@ -27,7 +27,6 @@ namespace TallerBecerraAguilera.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // === MAPEO DE TABLAS (snake_case) ===
             modelBuilder.Entity<Cliente>().ToTable("cliente");
             modelBuilder.Entity<Vehiculo>().ToTable("vehiculo");
             modelBuilder.Entity<Empleado>().ToTable("empleado");
@@ -41,19 +40,19 @@ namespace TallerBecerraAguilera.Data
             modelBuilder.Entity<OtRepuesto>().ToTable("ot_repuestos");
             modelBuilder.Entity<OtHerramienta>().ToTable("ot_herramientas");
 
-            // === CLAVES COMPUESTAS (Relaciones Muchos a Muchos) ===
             modelBuilder.Entity<DetallePedidoRepuesto>()
                 .HasKey(pr => new { pr.pedido_id, pr.repuesto_id });
 
-            // === ÍNDICES Y UNICIDAD ===
             modelBuilder.Entity<Vehiculo>()
                 .HasIndex(v => v.patente)
                 .IsUnique();
 
-            // ⚠️ NOTA: He ELIMINADO todas las configuraciones de .HasConversion<string>()
-            // y las configuraciones manuales de "HasColumnType".
-            // Al no poner nada, EF asume automáticamente que el Enum es un INT,
-            // lo cual corregirá tu error de "InvalidCastException".
+            // Evita borrar historial de pedidos y detalles si se intenta eliminar un proveedor
+            modelBuilder.Entity<PedidoRepuesto>()
+                .HasOne(p => p.Proveedor)
+                .WithMany()
+                .HasForeignKey(p => p.ProveedorId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

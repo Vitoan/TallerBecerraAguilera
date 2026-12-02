@@ -638,7 +638,7 @@ namespace TallerBecerraAguilera.Migrations
                     b.HasOne("TallerBecerraAguilera.Models.Proveedor", "Proveedor")
                         .WithMany()
                         .HasForeignKey("ProveedorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Empleado");

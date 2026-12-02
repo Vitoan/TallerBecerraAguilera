@@ -46,6 +46,7 @@ namespace TallerBecerraAguilera.Controllers
                 1 => "En Reparación",
                 2 => "Finalizada",
                 3 => "Entregada",
+                4 => "Anulada",
                 _ => "Desconocido"
             };
 

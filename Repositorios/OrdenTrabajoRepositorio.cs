@@ -60,28 +60,23 @@ namespace TallerBecerraAguilera.Repositorios
             await _context.SaveChangesAsync();
         }
 
-        public async Task DeleteAsync(int id)
+        public async Task<(bool ok, string mensaje)> DeleteAsync(int id)
         {
-            // Primero borrar los OtHerramienta relacionados
-            var herramienta = await _context.OtHerramienta
-                .Where(h => h.ot_id == id)
-                .ToListAsync();
-            if (herramienta.Any())
-                _context.OtHerramienta.RemoveRange(herramienta);
-
-            // Después borrar los OtRepuesto relacionados
-            var repuesto = await _context.OtRepuesto
-                .Where(r => r.ot_id == id)
-                .ToListAsync();
-            if (repuesto.Any())
-                _context.OtRepuesto.RemoveRange(repuesto);
-
-            // Por último, borrar la Orden de Trabajo
             var ot = await _context.OrdenTrabajo.FindAsync(id);
-            if (ot != null)
-                _context.OrdenTrabajo.Remove(ot);
+            if (ot == null)
+                return (false, "La Orden de Trabajo no existe.");
 
+            bool tieneHerramientasSinDevolver = await _context.OtHerramienta
+                .AnyAsync(h => h.ot_id == id && h.fecha_devolucion == null);
+
+            if (tieneHerramientasSinDevolver)
+                return (false, "No se puede anular la orden porque tiene herramientas prestadas sin devolver.");
+
+            ot.Estado = EstadoOrden.Anulada;
+            ot.Updated_at = DateTime.Now;
             await _context.SaveChangesAsync();
+
+            return (true, "Orden de Trabajo anulada correctamente (baja lógica).");
         }
 
         public async Task<bool> ExistsAsync(int id)
@@ -145,7 +140,7 @@ namespace TallerBecerraAguilera.Repositorios
         public async Task<PaginatedList<OrdenTrabajo>> GetByEmpleadoPaginatedAsync(int empleadoId, int pageIndex, int pageSize)
         {
             var query = _context.OrdenTrabajo
-                .Where(o => o.EmpleadoId == empleadoId)
+                .Where(o => o.EmpleadoId == empleadoId && o.Estado != EstadoOrden.Anulada)
                 .Include(o => o.Vehiculo)
                     .ThenInclude(v => v!.Cliente)
                 .Include(o => o.Empleado)
