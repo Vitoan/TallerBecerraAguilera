@@ -268,7 +268,72 @@
                 if (e.key === 'Escape') setOpen(false);
             });
         })();
+
+        (function () {
+            document.querySelectorAll('input[type="password"]').forEach(function (input) {
+                if (input.dataset.eyeReady) return;
+                input.dataset.eyeReady = '1';
+
+                var parent = input.parentElement;
+                if (!parent || !parent.classList.contains('relative')) {
+                    var wrapper = document.createElement('div');
+                    wrapper.style.position = 'relative';
+                    input.parentNode.insertBefore(wrapper, input);
+                    wrapper.appendChild(input);
+                    parent = wrapper;
+                }
+
+                input.style.paddingRight = '2.5rem';
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'text-gray-400 hover:text-gray-600';
+                btn.style.cssText = 'position:absolute;top:0;bottom:0;right:0;padding:0 0.75rem;display:flex;align-items:center;background:transparent;border:0;cursor:pointer;';
+                btn.setAttribute('aria-label', 'Mostrar contraseña');
+                btn.setAttribute('aria-pressed', 'false');
+
+                var icon = document.createElement('i');
+                icon.className = 'bi bi-eye';
+                btn.appendChild(icon);
+
+                btn.addEventListener('click', function () {
+                    var visible = input.type === 'text';
+                    input.type = visible ? 'password' : 'text';
+                    icon.className = visible ? 'bi bi-eye' : 'bi bi-eye-slash';
+                    btn.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+                    btn.setAttribute('aria-pressed', visible ? 'false' : 'true');
+                });
+
+                parent.appendChild(btn);
+            });
+        })();
     </script>
+
+    @if (User.IsInRole("Administrador"))
+    {
+        <div id="signalr-notif-root" class="fixed bottom-4 right-4 z-50" style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+            <div id="signalr-toast-container" aria-live="polite" style="display:flex;flex-direction:column;align-items:flex-end;"></div>
+
+            <div id="signalr-notif-panel" class="hidden bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden" style="width:20rem;max-width:calc(100vw - 2rem);" role="region" aria-label="Notificaciones">
+                <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                    <span class="text-sm font-bold text-gray-800">Notificaciones</span>
+                    <button id="signalr-notif-clear" type="button" class="text-xs text-primary hover:underline bg-transparent border-0 p-0 cursor-pointer">Limpiar</button>
+                </div>
+                <div id="signalr-notif-list" style="max-height:18rem;overflow-y:auto;"></div>
+            </div>
+
+            <button id="signalr-bell-btn" type="button" aria-label="Notificaciones" aria-expanded="false" aria-controls="signalr-notif-panel"
+                    class="bg-primary text-white rounded-full shadow-lg flex items-center justify-center border-0 cursor-pointer"
+                    style="width:3.25rem;height:3.25rem;position:relative;">
+                <i class="bi bi-bell-fill text-xl"></i>
+                <span id="signalr-bell-badge" class="hidden text-white text-xs font-bold rounded-full flex items-center justify-center"
+                      style="position:absolute;top:-4px;right:-4px;min-width:1.25rem;height:1.25rem;padding:0 0.25rem;background-color:#ef4444;">0</span>
+            </button>
+        </div>
+
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/dashboard-signalr.js" asp-append-version="true"></script>
+    }
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
