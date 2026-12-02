@@ -220,6 +220,14 @@ namespace TallerBecerraAguilera.Controllers
             return View(ots);
         }
 
+        private static bool EsTransicionValida(EstadoOrden actual, EstadoOrden destino) => (actual, destino) switch
+        {
+            (EstadoOrden.Pendiente, EstadoOrden.EnReparacion) => true,
+            (EstadoOrden.EnReparacion, EstadoOrden.Finalizada) => true,
+            (EstadoOrden.Finalizada, EstadoOrden.Entregada) => true,
+            _ => false
+        };
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Empleado")]
@@ -239,7 +247,14 @@ namespace TallerBecerraAguilera.Controllers
             if (!Enum.IsDefined(typeof(EstadoOrden), nuevoEstado))
                 return BadRequest("Estado inválido.");
 
-            ot.Estado = (EstadoOrden)nuevoEstado;
+            var estadoDestino = (EstadoOrden)nuevoEstado;
+            if (!EsTransicionValida(ot.Estado, estadoDestino))
+            {
+                TempData["Error"] = $"Transición no permitida para OT #{ot.Id}: de {ot.Estado} a {estadoDestino}.";
+                return RedirectToAction(nameof(MisOTs));
+            }
+
+            ot.Estado = estadoDestino;
             await _otRepositorio.UpdateAsync(ot);
 
             if (_hubContext != null)

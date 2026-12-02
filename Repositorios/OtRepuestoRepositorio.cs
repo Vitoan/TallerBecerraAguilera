@@ -47,14 +47,16 @@ namespace TallerBecerraAguilera.Repositorios
 
             try
             {
-                var repuesto = await _context.Repuesto
-                    .FirstOrDefaultAsync(r => r.id == repuestoId);
+                var ahora = DateTime.Now;
+                int filasAfectadas = await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"UPDATE repuesto SET cantidad_stock = cantidad_stock - {cantidad}, updated_at = {ahora} WHERE id = {repuestoId} AND cantidad_stock >= {cantidad}");
 
-                if (repuesto == null)
-                    return (false, "Repuesto no encontrado.");
-
-                if (repuesto.cantidadStock < cantidad)
-                    return (false, "No hay stock suficiente para este repuesto.");
+                if (filasAfectadas == 0)
+                {
+                    await transaction.RollbackAsync();
+                    var existe = await _context.Repuesto.AsNoTracking().AnyAsync(r => r.id == repuestoId);
+                    return (false, existe ? "No hay stock suficiente para este repuesto." : "Repuesto no encontrado.");
+                }
 
                 var existente = await _context.OtRepuesto
                     .FirstOrDefaultAsync(x => x.ot_id == otId && x.repuesto_id == repuestoId);
@@ -75,11 +77,14 @@ namespace TallerBecerraAguilera.Repositorios
                     _context.OtRepuesto.Add(registro);
                 }
 
-                repuesto.cantidadStock -= cantidad;
-                repuesto.updated_at = DateTime.Now;
-
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                // Sincroniza entidad ya trackeada en el mismo DbContext tras el UPDATE directo
+                var tracked = _context.ChangeTracker.Entries<Repuesto>()
+                    .FirstOrDefault(e => e.Entity.id == repuestoId);
+                if (tracked != null)
+                    await tracked.ReloadAsync();
 
                 return (true, "Repuesto usado correctamente.");
             }

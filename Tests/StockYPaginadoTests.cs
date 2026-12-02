@@ -564,6 +564,58 @@ public class StockYPaginadoTests : IDisposable
         Assert.True(controller.ModelState.ContainsKey("password_hash"));
     }
 
+    [Fact]
+    public async Task OrdenTrabajoController_CambiarEstado_RechazaRetrocesoYPermiteAvanceLineal()
+    {
+        var (emp, ot, _) = await SeedBasicoAsync();
+        var user = new Usuario { email = "mec.estados@taller.com", password_hash = "x", rol = "Empleado" };
+        _context.Usuario.Add(user);
+        await _context.SaveChangesAsync();
+        emp.UsuarioId = user.id;
+        await _context.SaveChangesAsync();
+
+        var controller = new OrdenTrabajoController(new OrdenTrabajoRepositorio(_context));
+        var httpContext = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim("Id", user.id.ToString()), new Claim(ClaimTypes.Role, "Empleado")], "Test"))
+        };
+        controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
+        controller.TempData = new TempDataDictionary(httpContext, new NoOpTempDataProvider());
+
+        // Intento inválido: EnReparacion -> Pendiente (retroceso)
+        var resInvalido = await controller.CambiarEstado(ot.Id, (int)EstadoOrden.Pendiente);
+        Assert.IsType<RedirectToActionResult>(resInvalido);
+        Assert.NotNull(controller.TempData["Error"]);
+        Assert.Equal(EstadoOrden.EnReparacion, (await _context.OrdenTrabajo.FindAsync(ot.Id))!.Estado);
+
+        // Intento válido: EnReparacion -> Finalizada
+        var resValido = await controller.CambiarEstado(ot.Id, (int)EstadoOrden.Finalizada);
+        Assert.IsType<RedirectToActionResult>(resValido);
+        Assert.Equal(EstadoOrden.Finalizada, (await _context.OrdenTrabajo.FindAsync(ot.Id))!.Estado);
+    }
+
+    [Fact]
+    public async Task RepuestosApiController_GetStock_AplicaPaginadoPorDefecto()
+    {
+        for (int i = 1; i <= 55; i++)
+        {
+            _context.Repuesto.Add(new Repuesto
+            {
+                codigo = $"R-{i:D3}",
+                descripcion = $"Repuesto {i}",
+                cantidadStock = 5,
+                precioUnitario = 100
+            });
+        }
+        await _context.SaveChangesAsync();
+
+        var api = new TallerBecerraAguilera.Controllers.Api.RepuestosApiController(new RepuestoRepositorio(_context));
+        var ok = Assert.IsType<OkObjectResult>(await api.GetStock());
+        var items = Assert.IsAssignableFrom<System.Collections.IEnumerable>(ok.Value);
+        Assert.Equal(50, items.Cast<object>().Count());
+    }
+
     private sealed class FakeWebHostEnvironment : Microsoft.AspNetCore.Hosting.IWebHostEnvironment
     {
         public string ApplicationName { get; set; } = "Tests";

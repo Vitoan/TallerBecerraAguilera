@@ -21,28 +21,25 @@ namespace TallerBecerraAguilera.Controllers.Api
         }
 
         [HttpGet("stock")]
-        public async Task<IActionResult> GetStock([FromQuery] int? page = null, [FromQuery] int pageSize = 50)
+        public async Task<IActionResult> GetStock([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
         {
-            IQueryable<Repuesto> query = _repo.Query()
+            var p = page < 1 ? 1 : page;
+            var ps = Math.Clamp(pageSize, 1, 200);
+
+            var resultado = await _repo.Query()
                 .AsNoTracking()
-                .OrderBy(r => r.codigo);
-
-            if (page.HasValue)
-            {
-                var p = page.Value < 1 ? 1 : page.Value;
-                var ps = Math.Clamp(pageSize, 1, 200);
-                query = query.Skip((p - 1) * ps).Take(ps);
-            }
-
-            var resultado = await query.Select(r => new
-            {
-                Id = r.id,
-                Codigo = r.codigo,
-                Descripcion = r.descripcion,
-                Stock = r.cantidadStock,
-                Precio = r.precioUnitario,
-                Proveedor = r.Proveedor != null ? r.Proveedor.Nombre : "Sin proveedor"
-            }).ToListAsync();
+                .OrderBy(r => r.codigo)
+                .Skip((p - 1) * ps)
+                .Take(ps)
+                .Select(r => new
+                {
+                    Id = r.id,
+                    Codigo = r.codigo,
+                    Descripcion = r.descripcion,
+                    Stock = r.cantidadStock,
+                    Precio = r.precioUnitario,
+                    Proveedor = r.Proveedor != null ? r.Proveedor.Nombre : "Sin proveedor"
+                }).ToListAsync();
 
             return Ok(resultado);
         }
