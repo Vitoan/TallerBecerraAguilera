@@ -371,6 +371,10 @@ public class UsuarioController : Controller
                 return RedirectToAction("Perfil");
             }
         }
+        else
+        {
+            return RedirectToAction("Perfil");
+        }
 
         await _repo.Actualizar(user);
         TempData["Success"] = "Avatar actualizado correctamente.";

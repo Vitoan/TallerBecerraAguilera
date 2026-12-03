@@ -662,6 +662,80 @@ public class StockYPaginadoTests : IDisposable
         Assert.NotNull(await _context.Proveedor.FindAsync(prov.Id));
     }
 
+    [Fact]
+    public async Task ImagenHerramienta_EliminarAsync_BorraArchivoFisicoYRegistroBd()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "taller-img-test-" + Guid.NewGuid().ToString("N"));
+        var carpeta = Path.Combine(tempRoot, "uploads", "herramienta");
+        Directory.CreateDirectory(carpeta);
+        var archivoFisico = Path.Combine(carpeta, "prueba.png");
+        await File.WriteAllBytesAsync(archivoFisico, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+
+        try
+        {
+            var herramienta = new Herramienta { Codigo = "H-IMG", Nombre = "Calibre", Estado = EstadoHerramienta.Disponible };
+            _context.Herramienta.Add(herramienta);
+            await _context.SaveChangesAsync();
+
+            var img = new ImagenHerramienta { HerramientaId = herramienta.Id, Url = "/uploads/herramienta/prueba.png" };
+            _context.ImagenHerramienta.Add(img);
+            await _context.SaveChangesAsync();
+
+            var repo = new ImagenHerramientaRepositorio(_context, new FakeWebHostEnvironment { WebRootPath = tempRoot });
+            await repo.EliminarAsync(img.Id);
+
+            Assert.False(File.Exists(archivoFisico));
+            Assert.Null(await _context.ImagenHerramienta.FindAsync(img.Id));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+    }
+
+    [Fact]
+    public async Task UsuarioController_EditarAvatar_EliminarRestauraDefaultYBorraArchivoAnterior()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "taller-avatar-test-" + Guid.NewGuid().ToString("N"));
+        var carpeta = Path.Combine(tempRoot, "uploads", "avatars");
+        Directory.CreateDirectory(carpeta);
+        var avatarViejo = Path.Combine(carpeta, "viejo.png");
+        var avatarDefault = Path.Combine(carpeta, "default.jpg");
+        await File.WriteAllBytesAsync(avatarViejo, [0x89, 0x50, 0x4E, 0x47]);
+        await File.WriteAllBytesAsync(avatarDefault, [0xFF, 0xD8, 0xFF, 0xE0]);
+
+        try
+        {
+            var user = new Usuario { email = "avatar@taller.com", password_hash = "hash", rol = "Empleado", avatar_path = "/uploads/avatars/viejo.png" };
+            _context.Usuario.Add(user);
+            await _context.SaveChangesAsync();
+
+            var controller = new UsuarioController(
+                new UsuarioRepositorio(_context),
+                new EmpleadoRepositorio(_context),
+                new Microsoft.AspNetCore.Identity.PasswordHasher<Usuario>(),
+                new FakeWebHostEnvironment { WebRootPath = tempRoot });
+
+            var httpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("Id", user.id.ToString()), new Claim(ClaimTypes.Role, "Empleado")], "Cookies"))
+            };
+            controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
+            controller.TempData = new TempDataDictionary(httpContext, new NoOpTempDataProvider());
+
+            var result = await controller.EditarAvatar(null, EliminarAvatar: true);
+
+            Assert.IsType<RedirectToActionResult>(result);
+            Assert.False(File.Exists(avatarViejo));
+            Assert.True(File.Exists(avatarDefault));
+            Assert.Equal("/uploads/avatars/default.jpg", (await _context.Usuario.FindAsync(user.id))!.avatar_path);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+    }
+
     private sealed class FakeWebHostEnvironment : Microsoft.AspNetCore.Hosting.IWebHostEnvironment
     {
         public string ApplicationName { get; set; } = "Tests";
